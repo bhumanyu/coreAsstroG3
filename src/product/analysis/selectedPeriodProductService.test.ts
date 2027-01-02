@@ -424,7 +424,9 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
   });
 
   it('builds a successful synthesis with canonical career artifacts', () => {
-    expect(canonicalMechanismCandidates).toHaveLength(11);
+    // All prior Jupiter candidates used the unsupported Jupiter→12H edge.
+    // A real canonical artifact set with no mechanisms must still synthesize.
+    expect(canonicalMechanismCandidates).toHaveLength(0);
     const selectablePeriods = listSelectableMdAdPeriods(mockTemporalState.dashaInterpretation);
     const validMd = selectablePeriods.mahadashas.find(md => md.valid);
     expect(validMd).toBeTruthy();

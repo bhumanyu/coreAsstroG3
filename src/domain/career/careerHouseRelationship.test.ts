@@ -6,7 +6,7 @@ import {
   type CareerHouseRelationshipContext
 } from './careerHouseRelationship';
 import { interpretCareerHouseRelationships } from './careerHouseRelationshipSemantics';
-import { resolveCareerStructuralReasoning } from './careerStructuralReasoning';
+import { careerStructuralCorrelationKey, resolveCareerStructuralReasoning } from './careerStructuralReasoning';
 
 import type { Planet } from '../../types';
 
@@ -59,8 +59,13 @@ describe('Career house relationship semantics', () => {
       interpretCareerHouseRelationships(relationships)
     );
 
-    expect(structural.evidence).toHaveLength(1);
-    expect(structural.evidence[0].relationship.type).toBe('LORD_CONJUNCTION');
+    // C4 retains the two correlated sixth-house facets, not two votes.
+    // Conjunction must win over aspect for each facet of the same fact.
+    expect(structural.evidence).toHaveLength(2);
+    expect(structural.evidence.map(item => item.semantic.facet).sort())
+      .toEqual(['ADVERSITY_DISPUTE', 'EMPLOYMENT_SERVICE']);
+    expect(structural.evidence.every(item => item.relationship.type === 'LORD_CONJUNCTION')).toBe(true);
+    expect(new Set(structural.evidence.map(careerStructuralCorrelationKey)).size).toBe(1);
   });
 
   it('detects a common lord', () => {

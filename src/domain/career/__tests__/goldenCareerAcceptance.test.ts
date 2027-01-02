@@ -354,18 +354,18 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'EXECUTED',
+        expressionAnalysisStatus: 'UNAVAILABLE',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        activationEligibility: 'DIRECT',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
+        activationEligibility: 'NONE',
+        diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE', 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE'],
         hasCareerPromise: true,
-        planetActivates: true,
+        planetActivates: false,
         planetChallenges: false,
         isRelevant: true,
-        direction: 'SUPPORT',
-        effect: 'ACTIVATES'
+        direction: 'NEUTRAL',
+        effect: 'DOES_NOT_ACTIVATE'
       },
       {
         level: 'AD',
@@ -378,7 +378,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'FULL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'EXECUTED',
+        expressionAnalysisStatus: 'UNAVAILABLE',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
@@ -402,7 +402,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         condition: 'MODERATE',
         conditionAssessment: 'PARTIAL',
         afflictionAssessed: false,
-        expressionAnalysisStatus: 'EXECUTED',
+        expressionAnalysisStatus: 'UNAVAILABLE',
         expressionCount: 0,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
@@ -449,7 +449,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         afflictionAssessed: false,
         expressionEvidenceCount: 0,
         evidenceBasis: 'CONDITION_AND_RELEVANCE',
-        diagnostics: ['C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
+        diagnostics: ['C9_PRIMARY_FALLBACK_EXPRESSION_ANALYSIS_UNAVAILABLE', 'C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE']
       },
       {
         level: 'PD',
@@ -463,19 +463,20 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(canonicalDasha).toMatchObject({
       overallEffect: null,
       resolutionStatus: 'NOT_ASSESSED',
-      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      md: { planet: Planet.JUPITER, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     });
     expect(hierarchy).toMatchObject({
       overallEffect: null,
       resolutionStatus: 'NOT_ASSESSED',
-      md: { planet: Planet.JUPITER, direction: 'SUPPORT', effect: 'ACTIVATES' },
+      md: { planet: Planet.JUPITER, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       ad: { planet: Planet.MERCURY, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       pd: { planet: Planet.VENUS, direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     });
     expect(hierarchy.rationale?.trim()).not.toBe('');
-    expect(hierarchy.diagnosticCodes).toContain('DASHA_HIERARCHY_COMBINATION_NOT_ASSESSED');
+    // The frozen hierarchy has no approved aligned non-activation row.
+    expect(hierarchy.diagnosticCodes).toContain('DASHA_HIERARCHY_ALIGNED_NON_ACTIVATION_NOT_APPROVED');
     expect(hierarchy.ad.diagnostics).toContain('C9_PROVENANCE_INCOMPLETE_UPSTREAM_IDS_UNAVAILABLE');
 
     const supportingFactorIdentityKeys = new Set(
@@ -492,14 +493,15 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     );
     expect(new Set(canonicalDasha.evidence.map(item => item.identityKey)).size)
       .toBe(canonicalDasha.evidence.length);
-    expect(supportingFactorIdentityKeys.size).toBe(1);
+    // Corrected graph has no supporting C9 verdict for these periods.
+    expect(supportingFactorIdentityKeys.size).toBe(0);
     expect(evaluatedRuleOccurrenceIds.size).toBe(5);
     // Seven generated C5 fact keys were not source occurrences.
     expect(canonicalSourceReferenceIds.size).toBe(2);
     expect(jupiterMdSourceReferenceIds.size).toBe(1);
-    expect(canonicalDasha.rootEvidenceIds).toHaveLength(4);
-    expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(4);
-    expect(trace.structuralPrimarySupportPassedToC9).toBe(6);
+    expect(canonicalDasha.rootEvidenceIds).toHaveLength(5);
+    expect(new Set(canonicalDasha.rootEvidenceIds).size).toBe(5);
+    expect(trace.structuralPrimarySupportPassedToC9).toBe(5);
 
     expect(trace).toMatchInlineSnapshot(`
       {
@@ -657,7 +659,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(careerViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
     expect(insightsViewModel.dasha.periods.map(period => period.level).sort()).toEqual(['AD', 'MD', 'PD']);
     const expectedPeriodAssessments = [
-      { level: 'MD', direction: 'SUPPORT', effect: 'ACTIVATES' },
+      { level: 'MD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       { level: 'AD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' },
       { level: 'PD', direction: 'NEUTRAL', effect: 'DOES_NOT_ACTIVATE' }
     ];
@@ -1397,23 +1399,12 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const foundation = result.interpretation.conclusionData?.canonicalCareerFoundation;
 
     expect(foundation).toBeDefined();
-    // Canonical establishing provenance now resolves real mechanism candidates, and the
-    // refinement stage runs non-vacuously over them.
-    expect(foundation!.resolvedMechanisms.length).toBeGreaterThan(0);
-    expect(foundation!.mechanismRefinements).toHaveLength(foundation!.resolvedMechanisms.length);
-    for (const refinement of foundation!.mechanismRefinements) {
-      expect(['REFINED', 'UNCHANGED', 'UNRESOLVED']).toContain(refinement.resolution);
-      if (refinement.resolution === 'REFINED') {
-        expect(refinement.mechanism).not.toBeNull();
-      } else {
-        expect(refinement.mechanism).toBeNull();
-      }
-    }
-    // No refinement on this chart produces a mechanism, so there is still no accepted
-    // refinement output to verify.
-    expect(foundation!.mechanismRefinements.every(
-      (refinement: { readonly resolution: string }) => refinement.resolution !== 'REFINED'
-    )).toBe(true);
+    // The four old Jupiter candidates all depended on the unsupported
+    // Jupiter→12H edge. With corrected graph evidence this chart has no
+    // non-vacuous refinement input; the positive acceptance gate stays BLOCKED.
+    expect(foundation!.patternCandidates).toHaveLength(1);
+    expect(foundation!.resolvedMechanisms).toHaveLength(0);
+    expect(foundation!.mechanismRefinements).toHaveLength(0);
     // The deferred refinement path cannot silently replace the authoritative C11 result.
     expect(result.interpretation.conclusionData?.canonicalCareerFinalSynthesis)
       .toBe(result.canonicalC11);
@@ -1424,7 +1415,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       productionEntryPoint: 'interpretCareerV2',
       expected: scenario.expectedC11Fields,
       traceCheck: true,
-      reason: 'Production resolves 11 mechanism candidates and runs non-vacuous refinements, but every refinement is UNCHANGED with mechanism null; no accepted refinement output exists.',
+      reason: 'Grounded graph produces no eligible mechanism candidates; non-vacuous refinement acceptance remains blocked.',
       blockedDependency: 'Real-chart refinement that produces a mechanism'
     });
   });
@@ -1745,7 +1736,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         .toBe(zeroEvidenceCandidates.length > 0);
       // When the diagnostic is absent every candidate must carry at least one
       // genuinely resolved canonical evidence occurrence.
-      if (!diagnostics.includes('PROFESSION_ZERO_EVIDENCE_CANDIDATES')) {
+      if (profession.candidates.length === 0) {
+        // Without any qualified mechanism inputs this chart has no family candidates.
+        expect(hasResolvedEvidence).toBe(false);
+        expect(ranking.rankedCandidates).toEqual([]);
+      } else if (!diagnostics.includes('PROFESSION_ZERO_EVIDENCE_CANDIDATES')) {
         expect(hasResolvedEvidence).toBe(true);
         expect(zeroEvidenceCandidates).toEqual([]);
       }
@@ -1845,9 +1840,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const coverage = result.interpretation.conclusionData?.internalArtifacts
       ?.careerAvailabilityDiagnosticTrace?.c8ExpressionCoverage;
 
+    // Directed C4 fix removes the unsupported 10↔12 pair; C8 is unavailable.
     expect(coverage).toMatchObject({
-      mechanismCandidateCount: 11,
-      expressionCount: 4
+      mechanismCandidateCount: 0,
+      expressionCount: 0,
+      evidenceCount: 0
     });
 
     const wealth = interpretWealthV2(result.horoscope, result.domainOptions);
@@ -1868,8 +1865,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     const careerViewModel = selectCareerViewModel(product);
 
     expect(product.career.expression?.coverageSummary).toEqual(coverage);
-    expect(careerViewModel.expression.status).toBe('AVAILABLE');
-    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(11);
+    // C8 producer executed and returned no candidates; the C9 consumer's
+    // expression-analysis status is independently UNAVAILABLE.
+    expect(careerViewModel.expression.status).toBe('EXECUTED_NO_CANDIDATES');
+    expect(careerViewModel.expression.candidates).toEqual([]);
+    expect(careerViewModel.expression.coverageSummary?.mechanismCandidateCount).toBe(0);
   });
 
   it('CAR-013: product, AI, and UI consumers follow conflicting canonical C11 over legacy outputs', () => {

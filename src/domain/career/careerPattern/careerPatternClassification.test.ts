@@ -1,3 +1,4 @@
+import { CANONICAL_NETWORK_HOUSES, CANONICAL_NETWORK_ID, CANONICAL_PATTERN_ID, CANONICAL_PATTERN_EDGE_IDS, CANONICAL_ESTABLISHING_EDGE_IDS, CANONICAL_SUPPORTING_EDGE_IDS } from '../../../test/fixtures/careerGraphBaseline';
 import {
   classifyCareerPatterns
 } from './careerPatternClassification';
@@ -1057,69 +1058,43 @@ describe('CareerPatternClassification', () => {
       // Assert determinism: both runs must produce identical output
       expect(JSON.stringify(patterns1)).toBe(JSON.stringify(patterns2));
 
-      // Now assert against frozen expected values
-      // The canonical chart (Gemini ascendant, 1988-05-08) has:
-      // - House 6: Lord MARS (in House 8)
-      // - House 8: Lord SATURN (in House 7), Occupants: MOON, MARS
-      // - House 11: Lord MARS (in House 8), Occupants: SUN, JUPITER
-      // This creates a STAR topology network 6-8-11 centered on MARS
+      // P2-02 intentionally includes secondary houses; true C4 aspects and
+      // occupations/lordships connect multiple planets into this CLUSTER.
+      // The reviewed literal edge sets also pin the pattern's pair provenance.
       const expectedPattern = {
-        patternId: 'CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8',
-        identityKey: 'CAREER_PATTERN:CAREER_HOUSE_NETWORK:CAREER_HOUSE_NETWORK:HOUSES:6,8,11:TOPOLOGY:STAR:RELATIONSHIPS:ASPECTS:PLANET:MARS→HOUSE:11|ASPECTS:PLANET:MARS→HOUSE:6|OCCUPIES:PLANET:MARS→HOUSE:8',
+        patternId: CANONICAL_PATTERN_ID,
+        identityKey: CANONICAL_PATTERN_ID,
         family: 'CAREER_HOUSE_NETWORK',
         level: 'HOUSE_NETWORK',
         classification: 'CAREER_HOUSE_NETWORK',
         name: 'Career House Network',
-        topology: 'STAR',
+        topology: 'CLUSTER',
         direction: 'BIDIRECTIONAL',
-        houses: [6, 8, 11],
+        houses: CANONICAL_NETWORK_HOUSES,
         houseRoles: {
-          6: 'SERVICE_HOUSE',
-          8: 'UNKNOWN',
-          11: 'GAINS_HOUSE'
+          1: 'UNKNOWN', 3: 'EFFORT_HOUSE', 5: 'CREATIVE_HOUSE', 6: 'SERVICE_HOUSE',
+          7: 'UNKNOWN', 8: 'UNKNOWN', 9: 'DHARMA_HOUSE', 10: 'CAREER_HOUSE',
+          11: 'GAINS_HOUSE', 12: 'UNKNOWN'
         },
-        planets: ['MOON', 'MARS', 'JUPITER'],
-        networkIds: [
-          '6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8'
-        ],
-        relationshipIds: [
-          'ASPECTS:PLANET:MARS→HOUSE:11',
-          'ASPECTS:PLANET:MARS→HOUSE:6',
-          'LORD_OF:PLANET:MARS→HOUSE:11',
-          'LORD_OF:PLANET:MARS→HOUSE:6',
-          'OCCUPIES:PLANET:MARS→HOUSE:8'
-        ],
+        planets: ['SUN', 'MOON', 'MARS', 'JUPITER', 'VENUS', 'SATURN'],
+        networkIds: [CANONICAL_NETWORK_ID],
+        relationshipIds: CANONICAL_PATTERN_EDGE_IDS,
         mechanisms: [],
         relationships: [],
         evidence: expect.arrayContaining([
           expect.objectContaining({
-            evidenceId: 'P2-03-EVIDENCE:RULE_GENERIC:6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8',
+            evidenceId: `P2-03-EVIDENCE:RULE_GENERIC:${CANONICAL_NETWORK_ID}`,
             ruleId: 'RULE_GENERIC',
-            sourceNetworkId: '6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8',
-            sourceNetworkIdentityKey: '6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8'
+            sourceNetworkId: CANONICAL_NETWORK_ID,
+            sourceNetworkIdentityKey: CANONICAL_NETWORK_ID
           })
         ]),
         provenance: {
-          sourceNetworkIds: [
-            '6,8,11:STAR:BIDIRECTIONAL:ASPECTS:PLANET:MARS→HOUSE:11,ASPECTS:PLANET:MARS→HOUSE:6,LORD_OF:PLANET:MARS→HOUSE:11,LORD_OF:PLANET:MARS→HOUSE:6,OCCUPIES:PLANET:JUPITER→HOUSE:11,OCCUPIES:PLANET:MARS→HOUSE:8,OCCUPIES:PLANET:MOON→HOUSE:8'
-          ],
-          relationshipIds: [
-            'ASPECTS:PLANET:MARS→HOUSE:11',
-            'ASPECTS:PLANET:MARS→HOUSE:6',
-            'LORD_OF:PLANET:MARS→HOUSE:11',
-            'LORD_OF:PLANET:MARS→HOUSE:6',
-            'OCCUPIES:PLANET:MARS→HOUSE:8'
-          ],
+          sourceNetworkIds: [CANONICAL_NETWORK_ID],
+          relationshipIds: CANONICAL_PATTERN_EDGE_IDS,
           ruleIds: ['RULE_GENERIC'],
-          establishingRelationshipIds: [
-            'ASPECTS:PLANET:MARS→HOUSE:11',
-            'ASPECTS:PLANET:MARS→HOUSE:6',
-            'OCCUPIES:PLANET:MARS→HOUSE:8'
-          ],
-          supportingRelationshipIds: [
-            'LORD_OF:PLANET:MARS→HOUSE:11',
-            'LORD_OF:PLANET:MARS→HOUSE:6'
-          ]
+          establishingRelationshipIds: CANONICAL_ESTABLISHING_EDGE_IDS,
+          supportingRelationshipIds: CANONICAL_SUPPORTING_EDGE_IDS
         }
       };
 

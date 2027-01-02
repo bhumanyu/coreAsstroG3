@@ -25,6 +25,7 @@ import { AiProviderRegistry } from '../routing/AiProviderRegistry';
 import { AiRouter } from '../routing/AiRouter';
 import { createDefaultAiRouter } from '../routing/createDefaultAiRouter';
 import { buildLocalAi02Claims } from '../providers/local/buildLocalAi02Claims';
+import { relationshipTargetId } from '../validation/validateAi02Claims';
 import type { AiProvider } from '../types/aiProviderTypes';
 import type { AiRequest } from '../types/aiRequestTypes';
 import type { AiResponse } from '../types/aiResponseTypes';
@@ -1841,21 +1842,30 @@ describe('A06 — AI execution independence and grounding', () => {
       expect.arrayContaining(canonicalEvidenceIds)
     );
     const canonicalC11 = capturedRequest?.context.career?.canonicalC11;
-    // canonicalEvidenceIds[0] may now be a CHALLENGE-polarity D10 record; pick the
-    // first canonical id that resolves as SUPPORTING evidence for this citation.
-    const c11EvidenceId = canonicalC11?.canonicalEvidenceIds.find((id) =>
-      capturedRequest?.context.evidence.some(
-        (item) => item.identityKey === id && item.effect === 'SUPPORT'
-      )
+    // AI-02 submits only selected, bounded finding/relationship targets.
+    // The first SUPPORT semantic id in the full C11 ledger can legitimately
+    // be absent from that selection. Require an actual submitted canonical
+    // SUPPORT occurrence, not an unrelated full-ledger alias.
+    const selectedContext = capturedRequest?.explanationContext;
+    expect(capturedRequest?.claimProtocol).toBe('AI-02-v1');
+    if (!selectedContext || !canonicalC11) throw new Error('Missing selected explanation context');
+    const submitted = buildLocalAi02Claims(selectedContext);
+    const submittedFindings = new Set(submitted.claims.flatMap(claim =>
+      claim.kind === 'FINDING' ? [claim.targetId] :
+        claim.kind === 'RELATIONSHIP'
+          ? selectedContext.relationships.filter(edge => relationshipTargetId(edge) === claim.targetId).map(edge => edge.sourceFindingId)
+          : []
+    ));
+    const cited = selectedContext.findings.find(finding =>
+      finding.kind === 'EVIDENCE' && finding.evidence.effect === 'SUPPORT' &&
+      typeof finding.evidence.identityKey === 'string' &&
+      canonicalC11.canonicalEvidenceIds.includes(finding.evidence.identityKey) &&
+      submittedFindings.has(finding.id)
     );
-    if (c11EvidenceId) {
-      expect(capturedRequest?.traceabilityIds).toContain(c11EvidenceId);
-      expect(canonicalC11?.canonicalEvidenceIds.filter((id) => id === c11EvidenceId))
-        .toHaveLength(1);
-      expect(capturedRequest?.context.evidence.filter(
-        (item) => item.identityKey === c11EvidenceId
-      )).toHaveLength(1);
-    }
+    if (!cited || cited.kind !== 'EVIDENCE') throw new Error('No submitted canonical supporting occurrence');
+    expect(capturedRequest?.traceabilityIds).toContain(cited.evidence.identityKey);
+    expect(capturedRequest?.traceabilityIds).toContain(cited.evidence.id);
+    expect(selectedContext.findings.filter(item => item.id === cited.id)).toHaveLength(1);
     expect(capturedRequest?.traceabilityIds).toEqual(
       expect.arrayContaining([
         ...(canonicalC11?.canonicalSourceIds ?? []),
@@ -1864,16 +1874,13 @@ describe('A06 — AI execution independence and grounding', () => {
     );
 
     if (result.kind === 'SUCCESS') {
-      if (c11EvidenceId) {
-        expect(result.supportingEvidence).toEqual(expect.arrayContaining([
-          expect.objectContaining({
-            referenceNamespace: 'OCCURRENCE_ID',
-            evidence: expect.objectContaining({ identityKey: c11EvidenceId })
-          })
-        ]));
-        const resolved = result.supportingEvidence.find(item => item.evidence.identityKey === c11EvidenceId);
-        expect(resolved?.referenceId).toBe(resolved?.evidence.id);
-      }
+      expect(result.supportingEvidence).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          referenceNamespace: 'OCCURRENCE_ID',
+          referenceId: cited.evidence.id,
+          evidence: expect.objectContaining({ id: cited.evidence.id, identityKey: cited.evidence.identityKey })
+        })
+      ]));
       expect(result.providerId).toBe('a06-deterministic-fake');
       expect(result.providerVersion).toBe('fake-provider-v1');
       expect(result.model).toBe('fake-model-v1');

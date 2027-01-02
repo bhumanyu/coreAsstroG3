@@ -87,7 +87,7 @@ export const G01_STRONG_NATAL: GoldenScenarioMetadata = Object.freeze({
     natalStrength: 'STRONG'
   }),
   blockedFields: Object.freeze([]),
-  notes: 'BLOCKED: the existing Vaishali chart produces MIXED/STRONG natal and MIXED/MIXED final output, not the required SUPPORT/STRONG pair. No approved positive strong-natal fixture is present.'
+  notes: 'BLOCKED: the existing Vaishali chart produces MIXED/MIXED natal and MIXED/MIXED final output, not the required SUPPORT/STRONG pair. No approved positive strong-natal fixture is present.'
 });
 
 /**

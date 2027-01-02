@@ -42,6 +42,15 @@ export interface CareerHouseRelationship {
   readonly lordBHouse?: number;
 
   /**
+   * Actual direction(s) observed by the C4 aspect predicates.
+   * A_TO_B means lordA → lordB (LORD_ASPECT) or lordA → houseB
+   * (HOUSE_ASPECT); B_TO_A is the converse. This is factual metadata,
+   * not a new structural occurrence or a qualification/strength input.
+   * Legacy undirected rows may omit it; downstream must not infer a direction.
+   */
+  readonly aspectDirections?: readonly ('A_TO_B' | 'B_TO_A')[];
+
+  /**
    * Human-readable explanation of the already-detected relationship.
    *
    * This is explanatory output only. It must never be parsed to determine
@@ -245,15 +254,15 @@ export function detectCareerHouseRelationships(
   /*
    * 5. Lord-to-lord aspect
    */
-  if (
-    lordA !== lordB &&
-    (
-      context.lordAspectsLord(lordA, lordB) ||
-      context.lordAspectsLord(lordB, lordA)
-    )
-  ) {
+  const lordAspectDirections: ('A_TO_B' | 'B_TO_A')[] = [];
+  if (lordA !== lordB) {
+    if (context.lordAspectsLord(lordA, lordB)) lordAspectDirections.push('A_TO_B');
+    if (context.lordAspectsLord(lordB, lordA)) lordAspectDirections.push('B_TO_A');
+  }
+  if (lordAspectDirections.length > 0) {
     relationships.push({
       type: 'LORD_ASPECT',
+      aspectDirections: Object.freeze(lordAspectDirections),
       houseA,
       houseB,
       lordA,
@@ -268,12 +277,13 @@ export function detectCareerHouseRelationships(
   /*
    * 6. Lord-to-house aspect
    */
-  if (
-    context.lordAspectsHouse(lordA, houseB) ||
-    context.lordAspectsHouse(lordB, houseA)
-  ) {
+  const houseAspectDirections: ('A_TO_B' | 'B_TO_A')[] = [];
+  if (context.lordAspectsHouse(lordA, houseB)) houseAspectDirections.push('A_TO_B');
+  if (context.lordAspectsHouse(lordB, houseA)) houseAspectDirections.push('B_TO_A');
+  if (houseAspectDirections.length > 0) {
     relationships.push({
       type: 'HOUSE_ASPECT',
+      aspectDirections: Object.freeze(houseAspectDirections),
       houseA,
       houseB,
       lordA,

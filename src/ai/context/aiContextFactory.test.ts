@@ -633,9 +633,10 @@ describe('AI Context Factory', () => {
     expect(['CONFIRMS', 'PARTIALLY_CONFIRMS', 'MODIFIES', 'CONFLICTS', 'UNAVAILABLE']).toContain(
       context.career?.d10Relationship
     );
-    expect(context.career?.natalPromise).toBe(
-      horoscope.themeInterpretationV2?.career?.careerNatalPromise.status
-    );
+    // AI context projects the canonical C11 natal result, not the legacy
+    // theme evaluator's stronger horoscope-level status.
+    expect(career.conclusionData?.canonicalCareerFinalSynthesis?.natalStrength).toBe('MIXED');
+    expect(context.career?.natalPromise).toBe('MIXED');
     // d10Relationship projects the canonical career interpretation's D10 confirmation.
     // The legacy theme evaluator (vargaConfirmationStatus) uses a coarser D1-vs-D10
     // model and may legitimately diverge from the canonical C10 qualification.

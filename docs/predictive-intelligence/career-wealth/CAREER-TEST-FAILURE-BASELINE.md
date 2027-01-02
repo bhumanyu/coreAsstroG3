@@ -999,3 +999,129 @@ Six downstream files from the prior failure inventory ran with one worker and no
 A separate source-reviewed pure Dasha calculation-reference run (`npx vitest run src/engine/validation/calculationValidation.test.ts -t 'validates captured reference DASHA-' --maxWorkers=1 --no-file-parallelism`) reproduced **67 passed, 15 failed, 2,054 skipped**. All 15 failures report missing expected AD timeline periods across nine captured timelines (one/zero/exact and cutoff MD/AD/PD boundary cases). These are release-only RG-09 cases, not validated as Career-caused regressions; route to the calculation-reference owner. No changes to calculation rules or fixtures. These isolated results overlap the interrupted full-run log and must not be added to it as a complete suite total.
 
 The original 53-failure census cannot be fully reconciled from the incomplete full run. The 28 scoped and 8 downstream failing assertions are individually dispositioned above, with 15 additional independently reproduced release-only cases. This is not a claim that the historical 53 have all been classified or corrected.
+
+## 17 — Directed graph integrity follow-up (261B, no snapshots)
+
+### 17.1 P0 findings and repair
+
+Starting from audit commit aa98bb6 (main base 8055bed), C4's `detectCareerHouseRelationships` used short-circuit OR for either direction of LORD_ASPECT and HOUSE_ASPECT; the resulting row retained both lords but not the successful predicate(s). The adapter emitted A→B unconditionally for LORD_ASPECT and both directions for HOUSE_ASPECT. This was a producer/adapter loss of direction, not a stricter-than-contract audit. Carry the existing C4 predicate results as frozen optional `aspectDirections` metadata, independently evaluating both directions. No new aspect rule or relationship identity, C4 semantic vote, weight, C7 or C9 policy. Legacy directionless rows cannot emit directed graph edges, rather than guessing. The graph retains each true source occurrence ID; the new regression compares the complete actual edge→source-ID map against the original horoscope predicates on both charts, including reverse-only and mutual cases.
+
+P2-02 explicitly extracts edges touching any non-neutral house and projects shared planets. It includes secondary/contextual houses and reserves qualification to downstream stages. Do not narrow it to 6/8/11, primary houses, or qualified rows. A separate small projection boundary bug was found: an excluded HOUSE endpoint could be treated as a shared planet; the guard now permits only PLANET endpoints as shared participants, with a dedicated regression. Admission itself remains broad.
+
+| Chart | Before (section 16) | Corrected graph | Corrected network |
+|---|---|---|---|
+| CANONICAL | 44 edges, 13 unsupported directions | 31 edges, zero unsupported and exact C4-owner set | 1,3,5,6,7,8,9,10,11,12 CLUSTER BIDIRECTIONAL, 21 relationships |
+| Bokaro | 39 edges, 8 unsupported directions | 31 edges, zero unsupported and exact C4-owner set | 1,2,3,5,6,8,9,10,11 CLUSTER BIDIRECTIONAL, 17 relationships; one generic pattern |
+
+Canonical graph still has multiple legitimate participants bridging real edges. The Bokaro zero-network and canonical 6,8,11 STAR expectations are stale; update only explicit assertions, preserving deterministic IDs and provenance checks. All four Jupiter candidates (FOREIGN_WORK, REMOTE_WORK, INSTITUTIONAL_WORK, ISOLATED_ENVIRONMENT) had used the unsupported Jupiter→12H aspect from raw C4 HOUSE_ASPECT:7:12. The actual Venus→7H remains, with both legitimate source rows; it does not establish 10↔12. Neither 8↔10 nor 12↔10 has a qualifying pair-owned establishing relationship in the canonical generic network. Generic membership alone cannot establish a mechanism. The real foundation resolves zero mechanisms and C8 emits zero expressions/evidence; it still detects one eligible generic pattern, not a qualified promise. No new mechanism or C9 rules.
+
+Production interpreter trace (2024-01-01, 2026-01-01 and live Jupiter/Mercury/Venus date): natal strength MIXED, legacy natal strength MIXED, Jupiter MD NEUTRAL/DOES_NOT_ACTIVATE, and on 2026-01-01 Jupiter PD NEUTRAL/DOES_NOT_ACTIVATE. C9 expression analysis UNAVAILABLE, eligibility NONE, primary-fallback-unavailable diagnostic rather than CANDIDATE_ONLY; missing provenance rule IDs are visible. C9 retains its unresolved hierarchy (NOT_ASSESSED, null overall effect). C11 stays MIXED/MIXED with MEDIUM confidence. C9 rule IDs are not generated. C4 occurrence identity and C7 5/5 unchanged.
+
+### 17.2 Reclassification of the original 36 (before any new fixture edits)
+
+F = fixed-by-graph-fix (assertion passes unchanged); S = stale expectation with verified reason, including fixture/coverage rework required if assertion must remain non-vacuous; I = independent defect/independent unresolved contract, not safe to update from graph changes alone. A held S is not an accepted baseline rewrite. Four diagnostic snapshots that now fail are explicitly reserved for 261C.
+
+| Original assertion (§16) | Classification and disposition |
+|---|---|
+| CareerDomainInterpreterV2 E-03 2024 | S: Jupiter MD no activation after C8 unavailable; frozen verdict contract needs narrow approved change; retain period identity and independent levels. |
+| CareerDomainInterpreterV2 E-03 2026 | S: same Jupiter MD, separately re-run case; do not treat old CANDIDATE_ONLY as the current basis. |
+| CareerDomainInterpreterV2 E-03 2010 | S: owner acceptance statement strength differs, levels unchanged in prior trace; keep explicit owner gate, not a graph modification. |
+| CareerDomainInterpreterV2 E-03 2030 | S: same Jupiter MD effect; separate period chain. |
+| CareerDomainInterpreterV2 E-03 root owner rejection | I: independent test mutation no-op, verified from the full failure stack (helper line 257, caller line 271). Duplicate/identity/planet/house checks pass; selected source already MIXED. Mutate to a genuinely different direction and retain all fail-closed checks. |
+| CareerDomainInterpreterV2 CW-04 manifestation | F: passed unchanged after direction fix. |
+| CareerDomainInterpreterV2 CW-05 synthesis vocabulary | S: legacy status strength is MIXED from independently verified mixed support/challenge; inspect downstream enum before editing. |
+| CareerDomainInterpreterV2 C11 baseline evidence IDs | S: 50 vs 19 semantic owners; prior C4 facet/qualification migration, plus C8 and C9 changed; comprehensive evidence baseline held pending owner-by-owner trace. |
+| CareerDomainInterpreterV2 Gate D strength | S: C7 5/5 MIXED, verified with graph fix; update strength only. |
+| StructuralIntegration:142 mixed direction | S: raw unqualified 0/0 fixture, not qualified C7; replace with a real qualified control, not assert UNAVAILABLE as if testing MIXED. |
+| StructuralIntegration:162 mixed split | S: same absent qualified split fixture; retain non-vacuity. |
+| StructuralIntegration:234 mixed hierarchy | S: same absent qualified input; retain hierarchy semantics. |
+| StructuralIntegration:615 nonprimary mixed role | S: same absent qualified input; retain role test. |
+| careerHouseRelationship:62 conjunction/aspect dedup | S: two facets with one correlation owner; not a duplicate graph relationship. Check conjunction priority per facet and aggregation rather than raw count. |
+| careerHouseRelationshipSemantics:297 statement | S: conditional unqualified row is explicitly reported; not a directed-edge effect. |
+| careerPlanetaryInfluenceE2E:814 malformed aspect | I: missing promise vs non-activation contract; preserve C9 uncertainty; investigate fixture promise gate before changing expected effect. |
+| selectedPeriodProductService:427 | S: zero real canonical mechanisms after phantom edge removal, change precondition but retain independent successful synthesis assertion. |
+| goldenCareerAcceptance live C9 diagnostic | S: unavailable analysis, zero counts, NONE eligibility, Jupiter neutral/nonactivation; preserve inline snapshot untouched for 261C. |
+| goldenCareerAcceptance provenance | F: passes unchanged; MD/PD now have missing rule provenance as expected (no expression rule IDs). |
+| goldenCareerAcceptance C8 coverage | S: zero mechanisms and zero expressions, not 4/11. Assert faithful projection of absence. |
+| liveChartPatternAudit | S: grounding guard now passes; old zero-network count is stale (verified nine-house cluster), canonical agreement must stay. |
+| selectedCareerDashaDetectorResolution | S: ten-house cluster, zero mechanisms due missing establishing pairs, not qualification branch changing. |
+| careerExpressionCanonicalProductionIntegration C9W-003 | F: verdict/assessment comparison passed unchanged. |
+| careerExpressionCanonicalProductionIntegration C9W-004 | S: chart no longer expression-bearing, must exercise real/synthetic approved expression-bearing control; do not make positive coverage vacuous. |
+| careerExpressionCanonicalProductionIntegration C9W-005 | S: chart no longer has Mars-owned candidate, need non-vacuous control; do not manufacture a diagnostic. |
+| careerPatternAnalysis:291 | S: old STAR identity replaced by real ten-house cluster with 13 establishing IDs; preserve deterministic identities. |
+| careerPatternClassification:1127 | S: same valid broad cluster; verify all network IDs, house roles, 13 establishing IDs and supporting IDs. |
+| canonicalCareerFoundationBuilder:1061 | S: separate legacy strength mixed per 9 supporting/5 challenging with strong owners on both sides; explicit strength update, other evidence list checks remain. |
+| goldenAcceptance:639 | S: stale C11 golden semantic ledger, hold complete list pending each owner trace. |
+| goldenAcceptance:857 | S: separate canonical-baseline and surface gate derives same stale ledger; do not weaken gate. |
+| aiContextFactory:636 | S: canonical C11 vs legacy theme strength comparison invalid; assert correct canonical projection. |
+| aiExplanationService:1868 | S: verified AI-02-v1 provider uses selected claims, not the legacy first-SUPPORT lookup. First SUPPORT semantic ID CAREER_STRUCTURAL_COMMON_LORD_6_11_MARS_MARS___SIXTH_HOUSE was absent from the selected findings; 18 claims and 12 resolved supporting occurrences. Rework the test to assert a selected canonical occurrence, not a dropped unselected row; no AI production change. |
+| aiExplanationService:2436 | I: verified invalid collision test target. The same semantic alias is encoded as a finding ID, but AI-01/AI-02 findings are occurrence-ID based; selection is PARTIAL with capacity exclusions and ENFORCE rejects invented target (INVENTED_ID). Need a non-vacuous selected-occurrence collision control; never accept an unselected semantic alias as a claim target. |
+| CareerFix10PresentationAcceptance:25 | S: C11 independently MIXED, UI projection remains authoritative. |
+| domainSynthesisGolden:32 | S: strong-only golden gate out of date, C11 MIXED. Retain evidence and other-domain gates. |
+| stage1AiExplanation:168 | S: independently verified first occurrence CAREER_STRUCTURAL:COMMON_LORD:5:12:VENUS:VENUS:::CAREER is NEUTRAL; submitting it as SUPPORT correctly returns 0 support/1 unresolved, PARTIAL. Choose a real supporting occurrence for the positive control, not a looser resolver. |
+
+Pre-fixture Career run: 150 files, 133 passed/17 failed; 4,190 tests passed/34 failed. Includes 4 snapshots and a transient new neutral-bridge red test loaded before its matching production guard; isolated final neutral-bridge regression passed. Additional downstream run: 239 passed / 10 failed across 7 files (249 tests), including the 8 historical downstream assertions, the selected-period count, and a newly exposed golden acceptance surface expectation (PARTIAL vs actual changed status). Census differs from prior 36 due scope and new first-failure positions; full reconciliation not assumed.
+
+### 17.3 Verified explicit baseline corrections and targeted validation
+
+Original 36 disposition totals: **F 3, S 30, I 3**. These are classifications, not pass counts. S includes non-vacuous fixture replacements still required; I includes an independently invalid AI collision control (not evidence of an AI production bug).
+
+After the above audit, updated only explicit targeted expectations: the canonical CLUSTER identities (literal, reviewed graph edge inventory in `careerGraphBaseline.ts`), Bokaro nine-house network, zero mechanisms/expressions, G06 remaining BLOCKED with no refinement input, G12 correctly handling no profession candidates without weakening the nonempty candidate evidence invariant, Gate D / presentation / AI-context / synthesis strength projections, and the approved raw Jupiter MD period occurrence suffix in the shared golden fixture. Legacy natal strength is also verified MIXED. The old legacy confidence and full semantic ledger arrays are not blindly replaced; the targeted foundation regression now reaches the independent legacy confidence mismatch (MODERATE vs LOW). No changes to frozen E-03 pre-change owner record, C8/C9 production policy, or any snapshots.
+
+Targeted post-edit run: 13 files, **292 passed / 3 failed (295 tests)**. All new adapter and projection tests passed, canonical pattern identities passed, Bokaro graph audit passed, selector/product synthesis passed, C8 coverage and G06/G12/census passed, AI context and stage1 synthesis passed. The presentation test advanced from strength mismatch to missing READY Jupiter natal relationship narrative claim; retain the claim gate pending source-ledger/selection audit. The foundation test advanced to legacy natal confidence as above. The live C9 diagnostic advanced to the hierarchy diagnostic; its explicit expectation was subsequently corrected according to the frozen aligned-nonactivation unapproved branch. A focused rerun of the live C9 diagnostic and C8 product coverage now reaches **only the untouched inline snapshot mismatch** (1 passed / 1 failed / 36 skipped); the C8 product view status is EXECUTED_NO_CANDIDATES while C9's expression input availability is UNAVAILABLE. The separate Stage-1 positive evidence citation control passed after selecting an actual supporting occurrence (1 passed / 4 skipped). Neither AI production code nor validation rules changed.
+
+The original full suite was stopped in §16 due external geocoding risk; for this follow-up a temporary, non-repository offline Node preload rejects outbound HTTP(S) fetch and non-loopback TCP connections before requests (verified using an invalid test destination), including inherited fork workers. Local IPC/loopback and test mocks are permitted; npm uses its installed/local offline package. This is offline validation, not a certification of live external service integration. No actual external geocoding requests are authorized. Full suite started after the scoped pre-fixture run and prior to the final narrow explicit assertion fixes; the changed assertions were rerun separately. Full result to be recorded separately.
+
+### 17.4 Follow-up non-vacuous controls
+
+The root-authority rejection control now mutates the already-MIXED selected source to a different direction and explicitly asserts that the mutation differs; the independent control passed (1 passed, 130 skipped). The malformed-aspect control verifies the existing `hasEstablishedCareerPromise` gate is false and C9 returns INSUFFICIENT_DATA, not a fabricated nonactivation verdict. The C4 sixth-house conjunction is represented by two distinct semantic facets (EMPLOYMENT_SERVICE and ADVERSITY_DISPUTE) with one correlation key; the test now checks both without double-counting the relationship. The unqualified contextual semantics assertion checks the explicit UNQUALIFIED status and statement. The CW05 compatibility status assertion allows MIXED in the existing FinalDomainStatus/DomainStrength vocabulary. These four focused tests passed (4 passed, 177 skipped). A06 was reworked to assert an actual selected canonical SUPPORT occurrence from the provider's submitted AI-02 claims, including exact occurrence namespace and ledger identity; the focused test passed (1 passed, 76 skipped). No production AI, C4 qualification or C9 policy changes. The original three independent dispositions remain three classifications: two test controls repaired, one AI collision control held. These late narrow fixes are not reflected in the initially launched broader run's earlier failures; use the targeted reruns for those assertions.
+
+### 17.5 Completed post-correction scoped suite
+
+`npx vitest run src/domain/career --maxWorkers=3` (offline preload, default and JSON reporters) completed with **139/150 files passed, 4,201/4,224 tests passed, 23 failed, 5 snapshot mismatches**. The run launched before the §17.4 final controls. Five of the 23 (root-owner no-op, CW05 vocabulary, sixth-house facets, unqualified statement, malformed-aspect gate) subsequently passed their isolated retests; this is not an arithmetic substitute for another full Career run. The remaining scoped assertions are dispositioned as follows:
+
+| Test | Count | Disposition |
+|---|---:|---|
+| CareerDomainInterpreterV2 E-03 frozen period acceptance | 4 | S, hold frozen owner record; verified C9 verdict or direction/strength change, preserve period chain. |
+| CareerDomainInterpreterV2 C11 regression | 1 | S, hold exact evidence ledger until every identity is reviewed. |
+| CareerDomainInterpreterV2StructuralIntegration | 4 | S, hold qualified MIXED fixture replacement (non-vacuous). |
+| careerDashaC9ActivationTrace | 3 | 261C snapshot, no regeneration. |
+| careerDashaReconciliationTrace | 1 | 261C snapshot, no regeneration. |
+| goldenCareerAcceptance live C9 diagnostic | 1 | 261C inline snapshot, no regeneration. Explicit assertions preceding it pass. |
+| careerExpressionCanonicalProductionIntegration C9W-004/005 | 2 | S, hold expression-bearing control replacement. |
+| canonicalCareerFoundationBuilder regression | 1 | Hold legacy confidence MODERATE vs LOW until policy/owner trace. |
+| selectedCareerDashaActivation CANONICAL_STATUS | 1 | S, chart has no canonical mechanism after directed graph correction, hold positive eligibility control replacement. |
+
+The earlier §17.2 reference to four snapshots counted the separate diagnostic trace cases before the golden live C9 inline assertion advanced to its snapshot. Total now five; none updated.
+
+### 17.6 Full offline validation (completed)
+
+`npx vitest run --maxWorkers=4` with the §17.3 offline preload and JSON reporter: **488 passed / 25 failed files (513); 12,254 passed / 64 failed / 5 skipped tests (12,323)**. Four snapshots failed in this earlier test load; the later scoped run reached a fifth inline snapshot after its explicit diagnostic assertion was corrected. Worker-timeout files completed with assertions rather than worker timeouts. This is not the exact final tree's full run: it began before the late targeted changes above. Both final `npx tsc --noEmit` and `npm run lint` exited zero, including the late test repairs. `git diff --check` passed. No snapshot regeneration. The offline guard restricts live external integration, so this does not certify those requests.
+
+All 23 Career-domain failures in the earlier full run correspond to the §17.5 inventory (its live C9 test stopped one assertion earlier). The other 41 assertions are recorded below. These are additional full-suite observations, **not a re-count of the historical 36**. The 15 release-only cases are independently reproduced; remaining downstream contracts must be traced before expectations are updated. The observed first-assertion difference is not by itself proof of a production defect or stale expectation.
+
+| File / individual test(s) | Count | Observed first failure and disposition |
+|---|---:|---|
+| goldenAcceptance: real CAREER acceptance surfaces | 1 | PARTIAL status mismatch; hold surface owner trace. |
+| goldenAcceptance: approved golden baselines; separate canonical-baseline/surface gates | 2 | S, same held reviewed-baseline ledger as §17.2; preserve both gates. |
+| goldenAcceptanceRendererAdapters: Career conclusion projection | 1 | INSUFFICIENT_DATA vs PARTIAL; hold exact model status derivation. |
+| aiExplanationService: real provider boundary A06 | 1 | S, selected occurrence control repaired and targeted retest passed (§17.4). |
+| aiExplanationService: canonical namespace precedence | 1 | I, invalid/unselected collision target; hold positive-control replacement (§17.2). |
+| CareerFix10PresentationAcceptance: mixed/mixed D1, Jupiter/D10, confidence | 1 | Strength assertion passes; missing READY natal narrative claim, hold source/selection trace. |
+| productAnalysisService.integration: full selectedPeriod DTO | 1 | Exact PBA-06 DTO differs; hold field-owner audit. |
+| birthValidationRegression: valid input product analysis | 1 | READY vs PARTIAL; hold product-status owner trace. |
+| canonicalPath A, K, L, M, N, O, P | 7 | Each stops at READY vs PARTIAL before invocation, identity or direction-merge invariant; hold status trace and rerun original invariants. Not a worker timeout. |
+| careerFix01Baseline: existing-chart-c | 1 | READY vs PARTIAL; hold product-status owner trace. |
+| careerFix03bExpressionAcceptance: real C8 inventory/qualification separation | 1 | 0 vs positive count; verified canonical chart no longer has candidates, hold non-vacuous replacement. |
+| careerFix04ProfessionAcceptance: canonical C8 expressions and mixed gate | 1 | Empty expressions vs four former Jupiter expressions; graph trace verifies these four unsupported, hold full profession contract audit. |
+| careerInsightsCanonicalAcceptance: technical.source family | 1 | Three vs four emitted families; hold missing-source lineage trace. |
+| careerLocaleFieldGuard: CareerViewModel string fields | 1 | Three newly reported paths; hold explicit field classification. |
+| careerLocaleFieldGuard: CareerInsightsViewModel string fields | 1 | 23 absent paths; hold classification inventory audit (absence may be chart-specific). |
+| careerPhase5bCanonicalAcceptance: producer outputs | 1 | INSUFFICIENT_DATA vs COMPLETE; hold producer-owner trace. |
+| careerPhase5bCanonicalAcceptance: product projection | 1 | Empty four-item expected list; hold field and owner trace. |
+| careerPhase5bCanonicalAcceptance: Career/Insights selectors | 1 | Empty four-item expected list; hold selector/authority trace. |
+| careerPhase5bCanonicalAcceptance: occurrence identity/first-wins | 1 | 55 vs 59 occurrences; hold exact identity map, not just count. |
+| calculationValidation: DASHA-TIMELINE-1-KETU, -2-VENUS, -3-SUN, -4-MOON, -5-MARS, -6-RAHU, -7-JUPITER, -8-SATURN, -9-MERCURY | 9 | Independent release-only RG-09, each missing AD reference period, reproduced in §16.8 before this graph change; no calculation edits. |
+| calculationValidation: DASHA-BOUNDARY-APPROX-ONE, -APPROX-ZERO, -EXACT; DASHA-CUTOFF-MD, -AD, -PD | 6 | Same independent release-only RG-09 missing AD reference period, each independently reproduced in §16.8. |
+
+Do not merge as a green certification: explicit unresolved contracts remain, including the complete C11 golden semantic ledger and qualified expression/MIXED controls. The production graph grounding correction and targeted acceptance controls are verified; 261C remains separate.

@@ -294,11 +294,13 @@ describe('Career house relationship semantics', () => {
         })
       );
 
+    // Raw conditional semantics do not establish a promise before C7 qualification.
+    expect(result.qualificationStatus).toBe('UNQUALIFIED');
     expect(result.statement).toBe(
       'Career relationship between houses 6 and 10. ' +
       'Lord of house 6 placed in house 10. ' +
       'Career relevance: PRIMARY. ' +
-      'Effect: SUPPORT.'
+      'Effect: SUPPORT. Qualification: UNQUALIFIED; not established.'
     );
   });
 
