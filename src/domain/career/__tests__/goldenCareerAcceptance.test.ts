@@ -42,6 +42,7 @@ import { interpretCareerV2 } from '../CareerDomainInterpreterV2';
 import type { DomainInterpretation } from '../../../domain/interpretation';
 import type { CareerFinalSynthesisResult } from '../careerFinalSynthesis/careerFinalSynthesisTypes';
 import type { DomainEvidence } from '../../../domain/interpretation/DomainEvidence';
+import type { CareerNatalAnalysis } from '../careerNatalAnalysis';
 import type { CareerDashaCanonicalAnalysis } from '../careerDasha/careerDashaCanonicalTypes';
 import type { CareerD10CanonicalAnalysis } from '../careerD10/careerD10CanonicalTypes';
 import { resolveCareerD10Qualification } from '../careerD10/careerD10Qualification';
@@ -332,9 +333,11 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     if (!hierarchy) throw new Error('The live C9 diagnostic fixture did not produce its canonical hierarchy.');
 
     expect(result.canonicalC11.natalDirection).toBe('MIXED');
-    expect(result.canonicalC11.natalStrength).toBe('STRONG');
+    // CANONICAL C7 counts correlated MIXED owners once: primary support 5, challenge 5.
+    expect(result.canonicalC11.natalStrength).toBe('MIXED');
     expect(trace).toMatchObject({
-      structuralPrimarySupportPassedToC9: 6,
+      // C7 equal split/correlation yields structural primary support 5.
+      structuralPrimarySupportPassedToC9: 5,
       c9PlanetContextResolution: [
         { level: 'MD', planet: 'JUPITER', resolved: true },
         { level: 'AD', planet: 'MERCURY', resolved: true },
@@ -949,7 +952,8 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     });
 
     expect(canonicalC11.natalDirection).toBe('MIXED');
-    expect(canonicalC11.natalStrength).toBe('STRONG');
+    // G01 uses the same canonical natal chart: 5 support / 5 challenge after C7 qualification.
+    expect(canonicalC11.natalStrength).toBe('MIXED');
     expect(canonicalC11.finalDirection).toBe('MIXED');
     expect(canonicalC11.finalStrength).toBe('MIXED');
 
@@ -966,7 +970,7 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
         confidence: canonicalC11.confidence
       },
       traceCheck: true,
-      reason: 'The available Vaishali chart is MIXED/STRONG natal and MIXED/MIXED final; it does not exercise the required SUPPORT/STRONG promise.',
+      reason: 'The available Vaishali chart is MIXED/MIXED natal and MIXED/MIXED final; it does not exercise the required SUPPORT/STRONG promise.',
       blockedDependency: 'Approved positive strong-natal chart fixture'
     });
   });
@@ -1290,9 +1294,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       direction: 'CHALLENGE',
       evaluatedTiers: ['PRIMARY']
     });
+    // G01 C10 receives the preserved C7 5/5 natal totals; no D10 promotion.
     expect(qualification).toMatchObject({
       natalDirection: 'MIXED',
-      natalStrength: 'STRONG',
+      natalStrength: 'MIXED',
       d10Direction: 'CHALLENGE',
       d10Effect: 'WEAKENS',
       d10Strength: 'VERY_WEAK',
@@ -1300,9 +1305,10 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
       qualifiedStrength: 'VERY_WEAK',
       natalPromisePreserved: true
     });
+    // C11 preserves that same independently resolved natal strength.
     expect(result.canonicalC11).toMatchObject({
       natalDirection: 'MIXED',
-      natalStrength: 'STRONG',
+      natalStrength: 'MIXED',
       d10Direction: 'CHALLENGE',
       d10Effect: 'WEAKENS'
     });
@@ -1458,9 +1464,18 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     expect(result.horoscope.rasiChart?.ascendantLongitude).toBeDefined();
     expect(result.horoscope.planetFacts[Planet.MOON]).toBeDefined();
     const moonEvidence = evidence.filter(item => item.identityKey?.includes('MOON'));
-    const exactMoonSource = evidence.find(item =>
-      item.identityKey === 'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
-    );
+    // The exchange survives C4 → C7 → weighted natal → C11 under facet identity.
+    // C7 is PARTIALLY_QUALIFIED, hence NEUTRAL, not the former PRIMARY/SUPPORT.
+    const moonIdentity = 'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_CAREER';
+    const moonOccurrence = 'CAREER_STRUCTURAL:EXCHANGE:10:11:MERCURY:MOON:11:10:CAREER';
+    const exactMoonSource = evidence.find(item => item.identityKey === moonIdentity);
+    const natal = result.interpretation.conclusionData?.internalArtifacts?.natal as CareerNatalAnalysis | undefined;
+    expect(natal?.structural.evidence.find(item => item.id === moonOccurrence)).toMatchObject({
+      direction: 'NEUTRAL',
+      semantic: { qualificationStatus: 'PARTIALLY_QUALIFIED' }
+    });
+    expect(natal?.evidence.find(item => item.identityKey === moonIdentity)?.sourceIds)
+      .toEqual([moonOccurrence]);
     const lagnaEvidence = evidence.filter(item =>
       /LAGNA|ASCENDANT/i.test([
         item.id,
@@ -1471,10 +1486,13 @@ describe('P2-11G Golden Chart Acceptance Test for Career', () => {
     );
     expect(moonEvidence.length).toBeGreaterThan(0);
     expect(exactMoonSource).toBeDefined();
-    expect(exactMoonSource?.source).toBe('C4_STRUCTURAL_REASONING');
-    expect(exactMoonSource?.relatedEvidenceIds).toEqual([
-      'CAREER_STRUCTURAL_EXCHANGE_10_11_MERCURY_MOON_11_10_PRIMARY_SUPPORT_STRONG_false'
-    ]);
+    expect(exactMoonSource).toMatchObject({
+      id: moonOccurrence, source: 'C4_STRUCTURAL_REASONING', polarity: 'NEUTRAL',
+      relatedEvidenceIds: [moonIdentity]
+    });
+    expect(result.canonicalC11.evidenceIds).toContain(moonIdentity);
+    expect(result.canonicalC11.sourceIds).toContain(moonOccurrence);
+    expect(result.canonicalC11.ruleIds).toContain(moonIdentity);
     expect(lagnaEvidence).toHaveLength(0);
     expect(moonEvidence.some(item =>
       Boolean(item.sourceRecordId) && Boolean(item.rootEvidenceIds?.length)
