@@ -424,9 +424,9 @@ describe('buildProductSelectedPeriodSynthesis (PBA-07)', () => {
   });
 
   it('builds a successful synthesis with canonical career artifacts', () => {
-    // 261B: 4 candidates, not 11 — bc577e54 restricts dusthana mechanisms to
-    // pair-establishing endpoints (Jupiter-owned 12↔10 expressions only).
-    expect(canonicalMechanismCandidates).toHaveLength(4);
+    // All prior Jupiter candidates used the unsupported Jupiter→12H edge.
+    // A real canonical artifact set with no mechanisms must still synthesize.
+    expect(canonicalMechanismCandidates).toHaveLength(0);
     const selectablePeriods = listSelectableMdAdPeriods(mockTemporalState.dashaInterpretation);
     const validMd = selectablePeriods.mahadashas.find(md => md.valid);
     expect(validMd).toBeTruthy();

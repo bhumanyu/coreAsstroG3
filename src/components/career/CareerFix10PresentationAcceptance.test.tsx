@@ -13,7 +13,7 @@ import { CareerNarrativeSection } from './CareerNarrativeSection';
 import { CareerTraceReferences } from './CareerTraceReferences';
 
 describe('CAREER-FIX-10 reference chart — existing-chart-c', () => {
-  it('preserves mixed/strong D1, combust Jupiter 10th lord in 11th, challenging very weak D10 and medium confidence across views', async () => {
+  it('preserves mixed/mixed D1, combust Jupiter 10th lord in 11th, challenging very weak D10 and medium confidence across views', async () => {
     // Reuse the existing FIX-01 fixture and evaluation instant; do not add birth data.
     const run = await createProductAnalysisService().analyzeRun(VAISHALI_BIRTH_DETAILS, {
       asOf: '2026-01-01T00:00:00.000Z', includeAiExplanation: false, includeSelectedPeriodAiExplanation: false
@@ -22,26 +22,13 @@ describe('CAREER-FIX-10 reference chart — existing-chart-c', () => {
     const vm = selectCareerViewModel(analysis, resolveUserFacingCopy('en'));
     const projection = vm.narrativeProjection!;
     const model = selectCareerInsightsViewModel(analysis, vm, { language: 'en' });
-    // Canonical C11 natal strength for this chart is MIXED after qualification
-    // gating (facet-qualified polarity pairs); confidence remains MEDIUM.
+    // C11 preserves C7 5/5 natal strength independently of graph/C8.
     expect(model.outlook).toMatchObject({ natalStrength: 'MIXED', confidence: 'MEDIUM' });
     expect(vm.d10.analyticalQualification).toMatchObject({ d10Direction: 'CHALLENGE', d10Strength: 'VERY_WEAK' });
     expect(vm.natalFoundationSummary?.knownCombustionPlanets).toContain('JUPITER');
-    // The combust Jupiter 10th-lord-in-11th relationship is now facet-qualified
-    // MIXED (supporting + challenging polarity pair), so the narrative layer
-    // emits no directional NATAL_RELATIONSHIP claim for it; the fact remains
-    // in the evidence records.
-    const jupiterPlacement = vm.evidence.filter((item) =>
-      item.id.includes('CAREER_STRUCTURAL_LORD_IN_HOUSE_10_11_JUPITER')
-    );
-    expect(jupiterPlacement.length).toBeGreaterThan(0);
-    expect(jupiterPlacement.every((item) =>
-      item.direction === 'MIXED' || item.direction === 'CHALLENGE'
-    )).toBe(true);
-    expect(projection.claims.some(claim => claim.templateKey === 'reason' &&
-      (claim.templateParams as { family?: string }).family === 'NATAL_RELATIONSHIP' &&
-      ((claim.templateParams as { participants?: readonly { planet?: string; house?: number }[] }).participants ?? [])
-        .some(p => p.planet === 'JUPITER' && p.house === 10))).toBe(false);
+    expect(projection.claims.some(claim => claim.templateKey === 'reason' && claim.status === 'READY' &&
+      claim.templateParams.family === 'NATAL_RELATIONSHIP' &&
+      claim.templateParams.participants.some(p => p.planet === 'JUPITER' && p.house === 10 && p.placementHouse === 11))).toBe(true);
     await i18n.changeLanguage('en');
     const { container, rerender } = render(<CareerInsights model={model} onOpenDetailedAnalysis={() => {}} onOpenTechnicalEvidence={() => {}} />);
     expect(container.textContent).toContain('Mixed');

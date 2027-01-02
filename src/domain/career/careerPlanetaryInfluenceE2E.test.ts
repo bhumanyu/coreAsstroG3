@@ -4,6 +4,7 @@ import { calculateHoroscope } from '../../engine/astroEngine';
 import { buildPlanetaryInfluenceTrace } from '../../engine/planetaryInfluence/planetaryInfluenceTrace';
 import { CANONICAL_BIRTH_DETAILS } from '../../test/fixtures/canonicalChart';
 import { buildCareerDashaAnalysis } from './careerDasha/careerDashaIntegration';
+import { hasEstablishedCareerPromise } from './careerDasha/careerDashaActivationRules';
 import { buildCareerD10Analysis } from './careerD10/careerD10Integration';
 import { buildCareerExpression } from './careerExpressionIntegration';
 import { buildCareerNatalAnalysis } from './careerNatalConvergence';
@@ -811,10 +812,10 @@ describe('CW-10N independent multi-chart verification', () => {
         negativeFactors: []
       });
       expect(dasha.md.direction).toBe('UNAVAILABLE');
-      // a7f6a543/bc577e54: Saturn's quarantined condition leaves every
-      // Saturn-lordship relationship UNQUALIFIED, so no career promise is
-      // established (structural.primarySupport = 0). Missing evidence resolves
-      // to INSUFFICIENT_DATA — never a negative DOES_NOT_ACTIVATE claim.
+      // The sole aspect was quarantined and this fixture supplies no
+      // established natal promise. Existing C9 policy returns uncertainty,
+      // not a negative or an assessed non-activation.
+      expect(hasEstablishedCareerPromise(natal.structural.direction, natal.structural.primarySupport)).toBe(false);
       expect(dasha.md.effect).toBe('INSUFFICIENT_DATA');
       expect(dasha.md.effect).not.toBe('CHALLENGES');
       expect(mdEvidence).toMatchObject({

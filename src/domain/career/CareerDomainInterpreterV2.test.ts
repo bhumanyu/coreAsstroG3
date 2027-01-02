@@ -175,10 +175,7 @@ describe('CareerDomainInterpreterV2', () => {
     return { context, temporalState };
   }
 
-  // 261B: the fixture was re-frozen to the owner-approved post-correction
-  // verdicts (Jupiter MD candidate-only → NEUTRAL/DOES_NOT_ACTIVATE/MODERATE;
-  // natalStrength STRONG→MIXED). The gate still fails closed on any future drift.
-  it.each(cw01e03Baseline)('E-03 preserves approved C9 verdicts and C11 confidence at $asOf', baseline => {
+  it.each(cw01e03Baseline)('E-03 preserves pre-change C9 verdicts and C11 confidence at $asOf', baseline => {
     const result = interpretCareerV2(horoscope, makeDomainOptions(baseline.asOf));
     const artifacts = getCareerConclusionData(result)?.internalArtifacts;
     const dasha = artifacts?.canonicalDashaAnalysis;
@@ -271,11 +268,12 @@ describe('CareerDomainInterpreterV2', () => {
     check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
       ...link, relationshipHouses: [link.relationshipHouses![0] === 1 ? 2 : 1, link.relationshipHouses![1]] as const
     }] }] });
-    // 261B: the 7L–10L common-lord root is now legitimately MIXED, so mutating
-    // to 'MIXED' is a no-op. Corrupt to NEUTRAL — outside the acceptable
-    // SUPPORT/MIXED/CHALLENGE owner-direction set — to exercise rejection.
+    // The C7-owned source can already be MIXED. Mutate to an actually
+    // contradictory direction so this fail-closed control is non-vacuous.
+    const conflictingDirection = source.direction === 'MIXED' ? 'SUPPORT' as const : 'MIXED' as const;
+    expect(conflictingDirection).not.toBe(source.direction);
     check({ ...natal, structural: { ...natal.structural, evidence: natal.structural.evidence.map(row =>
-      row === source ? { ...row, direction: 'NEUTRAL' as const } : row) } });
+      row === source ? { ...row, direction: conflictingDirection } : row) } });
     expect(resolveExplicitNatalRoots(scoped, natal, 'MD', { ...md }).diagnostics)
       .toContain('C9_ROOT_ACTIVATION_SCOPE_MISMATCH');
   });
@@ -1933,10 +1931,7 @@ describe('CareerDomainInterpreterV2', () => {
         'SERVICE_EMPLOYMENT',
         'AUTHORITY',
         'INDEPENDENT_WORK',
-        'BUSINESS_ENTREPRENEURSHIP',
-        // 261B: C8 candidate-only expressions now project PUBLIC_INSTITUTIONAL
-        // onto canonical C11 expressions (valid CareerManifestationMode).
-        'PUBLIC_INSTITUTIONAL'
+        'BUSINESS_ENTREPRENEURSHIP'
       ]).toContain(mode);
     }
 
@@ -2114,9 +2109,10 @@ describe('CareerDomainInterpreterV2', () => {
     expect(typeof finalSynthesis?.summary).toBe('string');
     expect(finalSynthesis?.summary.length).toBeGreaterThan(0);
 
+    // FinalDomainStatus and DomainStrength explicitly include MIXED. The
+    // canonical natal fixture has independently verified 5/5 C7 balance.
+    expect(finalSynthesis?.promiseStatus).toBe('MIXED');
     // Verify all 6 axes are populated
-    // 261B: natalPromise MIXED now maps to promiseStatus/primaryPromise MIXED
-    // (valid FinalDomainStatus/DomainStrength), so MIXED joins the whitelists.
     expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.promiseStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.activationStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.timingStatus);
@@ -2126,8 +2122,6 @@ describe('CareerDomainInterpreterV2', () => {
 
     // Verify backward compatibility aliases
     expect(finalSynthesis?.status).toBe(finalSynthesis?.finalStatus);
-    // 261B: natalPromise is now MIXED (owner-approved pair-attribution
-    // correction), so primaryPromise resolves MIXED as well.
     expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'WEAK', 'VERY_WEAK', 'UNDETERMINED']).toContain(finalSynthesis?.primaryPromise);
 
     // Verify structured lists and metadata
@@ -4336,8 +4330,7 @@ describe('CareerDomainInterpreterV2', () => {
       expect(canonicalC11.dashaResolutionStatus).toBe('NOT_ASSESSED');
       expect(canonicalC11.timingStatus).toBe('UNKNOWN');
 
-      // Assert natal-promise fields reflect the owner-approved 261B
-      // pair-attribution correction: natalStrength is MIXED, not STRONG.
+      // Independently verified C7 support/challenge balance (5/5), preserved by C11.
       expect(canonicalC11.natalDirection).toBe('MIXED');
       expect(canonicalC11.natalStrength).toBe('MIXED');
 
