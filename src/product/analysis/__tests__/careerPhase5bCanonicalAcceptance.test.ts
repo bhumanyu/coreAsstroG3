@@ -4,6 +4,7 @@ import {
   type GoldenAcceptanceFixtureKind,
   type GoldenAcceptanceProductionResult
 } from '../../../acceptance/goldenAcceptanceProductionHarness';
+import type { CareerNatalAnalysis } from '../../../domain/career/careerNatalAnalysis';
 import { classifyReasoningEvidence } from '../../../domain/reasoning/reasoningHierarchy';
 import { deduplicateReasoningEvidence } from '../../../domain/reasoning/deduplicateEvidence';
 import { resolveUserFacingCopy } from '../../life-analysis/userFacingInterpretation';
@@ -783,7 +784,7 @@ describe.each(fixtureKinds)('Phase 5B canonical production acceptance: %s', fixt
   });
 
   it('preserves distinct structural facets and one semantic vote per natal identity', () => {
-    const natal = requireValue(production.career.conclusionData?.internalArtifacts?.natal, 'C4-C7 natal');
+    const natal = requireValue<CareerNatalAnalysis>(production.career.conclusionData?.internalArtifacts?.natal, 'C4-C7 natal');
     const structural = natal.structural.evidence;
     const expectedNatalIds = expected.evidence.ids.filter(id =>
       id.startsWith('CAREER_STRUCTURAL:') || id.startsWith('CAREER_NATAL_MIXED:'));

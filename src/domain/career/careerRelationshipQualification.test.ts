@@ -226,10 +226,12 @@ describe('mixed C4 source lineage', () => {
     expect(owner.weight).toBe(Math.max(...classifyReasoningEvidence(projected).map(row=>row.weight)));
     const natal = { ...EMPTY_CAREER_NATAL_ANALYSIS, structural, evidence };
     // Scoped activation/linkage fixture: this tests provenance assembly, not astrology or activation eligibility.
-    const md = {
+    const md: CareerDashaActivation = {
       level:'MD', planet:Planet.MERCURY, role:'PRIMARY_DRIVER', effect:'ACTIVATES',
-      direction:'SUPPORT', strength:'STRONG', statement:'Synthetic MD', evidence:[]
-    } as CareerDashaActivation;
+      direction:'SUPPORT', strength:'STRONG', statement:'Synthetic MD', evidence:[],
+      active: true, activatedPromiseEvidenceIds: [], challengedPromiseEvidenceIds: [],
+      expressionEvidenceIds: []
+    };
     const hierarchy = {
       md, ad:{...md,level:'AD'}, pd:{...md,level:'PD'},
       linkageAssessments:[{level:'MD',planet:Planet.MERCURY,evidence:[{
