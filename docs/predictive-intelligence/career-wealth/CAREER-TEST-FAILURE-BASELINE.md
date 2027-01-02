@@ -130,3 +130,9 @@ Duration    86.87s
 ```
 
 The ten skips were deliberate `-t 'preserves distinct structural facets'` filtering, not suite-wide acceptance. Both STANDARD and MISSING_EVIDENCE passed. The complete Phase 5B contract continues to require its existing non-natal assertions; those have not been loosened.
+
+### Additional isolation findings
+
+The exact expanded-input change is `a7f6a543ba0a8ed5785a58aa10d54c51fbe59e05` in `buildCareerStructuralReasoning` (`careerStructuralReasoningIntegration.ts`): `...(portfolio.secondary ?? [])` extends the C4 house-pair enumeration. The unchanged `buildCareerGraphFactsFromStructural` in `careerGraph/careerAstroGraphAdapter.ts` translates all C4 relationship rows into graph facts without considering their qualification/context facet. `canonicalCareerFoundationBuilder.ts` consumes these facts to build networks and patterns; the new larger network yields new C8 candidates. The exact downstream C9 branch is `resolveCareerDashaPlanetDirection` in `careerDashaActivationRules.ts`: PRIMARY + adequate condition + EXECUTED but candidate-only/non-empty expressions does not satisfy the approved empty-expression fallback. Thus the observed activation flip is an upstream candidate-set difference, not evidence-ID generation or a change in the C9 rules. Before changing any fixture for that effect, PR-261B must decide whether contextual graph edges may legitimately establish these candidates. No new approval inferred.
+
+The local type-check command `tsc --noEmit` was attempted on the stage-A tree, but terminated with exit 137 (process killed under concurrent resource pressure), no compiler report. It is not a pass or a TypeScript failure. Final type-check/lint/build still required.
