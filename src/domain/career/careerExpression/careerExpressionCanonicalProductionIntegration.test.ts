@@ -168,9 +168,10 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
   });
 
   it('C9W-002 — every surfaced C9 qualification status matches canonical C8', () => {
-    // On this chart all canonical expressions attribute to MARS, which is not a
-    // current Dasha lord, so no period evidence carries statuses; the invariant
-    // still holds vacuously and is exercised non-vacuously in C9W-004/C9W-005.
+    // §16.3 edge audit: this chart has no valid establishing mechanisms.
+    // Nonempty pair-owned attribution is covered by the controlled fixtures in
+    // careerExpressionIntegration.test.ts and careerMechanismResolver.test.ts.
+    expect(qualificationStatuses).toEqual([]);
     for (const status of qualificationStatuses) {
       expect(canonicalStatusById.has(status.expressionId)).toBe(true);
       expect(status.qualificationStatus).toBe(canonicalStatusById.get(status.expressionId));
@@ -216,10 +217,9 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
   });
 });
 
-describe('C9 canonical qualification statuses on an expression-bearing period', () => {
-  // All canonical expressions on this chart attribute to MARS. Re-run the real
-  // pipeline at an asOf inside a Mars-ruled Dasha period so the qualification
-  // provenance actually reaches C9 period evidence.
+describe('C9 canonical zero-candidate qualification on a selected Mars period', () => {
+  // §16.3: the unsupported Jupiter→12H edge was removed. Changing asOf
+  // cannot create natal mechanism candidates. Retain the real Mars-period rebuild.
   type VimshottariPeriod = {
     planet: Planet;
     start: string;
@@ -276,34 +276,18 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
   const marsQualificationStatuses = marsMdEvidence.flatMap(
     (item: CareerDashaCanonicalEvidence) => item.provenance.expressionQualificationStatuses ?? []
   );
-  const marsStatusById = new Map(
-    marsCanonicalC8.expressions.map(
-      (expression: CareerExpressionCanonicalCandidate) => [expression.expressionId, expression.qualificationStatus]
-    )
-  );
 
-  it('C9W-004 — C9 period evidence carries canonical C8 qualification statuses', () => {
+  it('C9W-004 — C9 period evidence has no qualification statuses without valid mechanisms', () => {
     expect(marsAsOf).toBeDefined();
     expect(marsDasha.md.planet).toBe(Planet.MARS);
-    expect(marsQualificationStatuses.length).toBeGreaterThan(0);
-    for (const status of marsQualificationStatuses) {
-      expect(marsStatusById.has(status.expressionId)).toBe(true);
-      expect(status.qualificationStatus).toBe(marsStatusById.get(status.expressionId));
-      expect(status.qualificationStatus).toBe('CANDIDATE');
-    }
-    // Every canonical expression attributed to MARS is represented.
-    expect(new Set(marsQualificationStatuses.map(
-      (status: CareerDashaExpressionQualificationProvenance) => status.expressionId
-    ))).toEqual(
-      new Set(marsCanonicalC8.expressions.map(
-        (expression: CareerExpressionCanonicalCandidate) => expression.expressionId
-      ))
-    );
+    expect(marsArtifacts.mechanismCandidates).toEqual([]);
+    expect(marsCanonicalC8.expressions).toEqual([]);
+    expect(marsQualificationStatuses).toEqual([]);
     // The same-inputs rebuild is identical to the production artifact.
     expect(marsDasha).toEqual(marsDashaWithCanonical);
   });
 
-  it('C9W-005 — CANDIDATE qualification never promotes Mars-period activation', () => {
+  it('C9W-005 — empty canonical qualification preserves Mars-period activation parity', () => {
     // No surfaced status may be QUALIFIED while the authority registry is empty.
     expect(
       marsQualificationStatuses.every(
@@ -339,11 +323,12 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
     expect(marsDashaWithCanonical.semanticStatus).toBe(marsDashaLegacyOnly.semanticStatus);
     expect(marsDashaWithCanonical.resolutionStatus).toBe(marsDashaLegacyOnly.resolutionStatus);
     expect(marsDashaWithCanonical.dominantLevel).toBe(marsDashaLegacyOnly.dominantLevel);
-    // The report-only candidate diagnostic is emitted on the Mars MD period…
-    expect(marsDashaWithCanonical.md.assessment.diagnostics ?? []).toContain(
-      'C9_EXPRESSION_CANDIDATE_ONLY'
-    );
-    // …yet it changes no verdict field (asserted per-level above).
+    // No candidates exist, so candidate-only diagnostics must not be emitted.
+    for (const level of ['md', 'ad', 'pd'] as const) {
+      expect(marsDashaWithCanonical[level].assessment.diagnostics ?? [])
+        .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    }
+    expect(marsCanonicalC8.expressions).toEqual([]);
     expect(
       marsDashaLegacyOnly.evidence
         .filter((item: CareerDashaCanonicalEvidence) => item.level === 'MD')
