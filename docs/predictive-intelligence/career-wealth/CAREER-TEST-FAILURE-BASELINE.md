@@ -229,3 +229,117 @@ The Jupiter result remains `DOES_NOT_ACTIVATE` in the current pipeline, but that
 No current failing fixture shows a separate activation change for another planet that is independent of the Jupiter P2/C8/Jupiter-Dasha case. Mars/Saturn rows remain distinct as AD/PD or mechanism participants and require no C9 compensation change.
 
 At the next serial-run observation, both Dasha timing view-model suites had passed 21 tests each, the current product service integration file passed 43 tests, and the parent golden acceptance file reported 50 passed / 2 failed (the approved canonical-baseline assertion and the combined Career baseline/surface gate). Those parent failures are evidence that some golden differences predate #261; the exact failure payloads and full current/parent intersection remain to be established, and this is not a PBA-10 waiver or a complete baseline classification. See the run output for full context; no golden snapshots were modified.
+
+## 8. 261B exact-main participant-attribution audit (2027-01-02)
+
+**Audited base:** `27d435b846c9b5baa8b80c5232c60606e190fd3f` (post-#262).
+This observation supersedes §6.5's attribution hypothesis for this SHA; the earlier
+section is retained as historical audit context, not an executable expectation.
+
+### Identity and authority boundaries
+
+| Concept | Actual owner / scope |
+| --- | --- |
+| Network participant | Graph carrier node or network lord; membership alone describes topology. |
+| Relationship participant | Endpoint of an exact pair-establishing graph edge under P2-06A/B; supporting/context edges retain separate meaning. |
+| Mechanism participant | Candidate's structural owner(s) in `provenance.participantIds`; must not silently inherit unrelated graph membership. |
+| Expression candidate participant | C8 derives participant IDs from the source mechanism candidate(s), not all pattern planets. Candidate discovery is not qualification. |
+| Dasha activation participant | C9 assesses actual active period lord and its evidence. Candidate-only C8 remains report-only, not independent activation authority. |
+
+### STAR path (no production defect reproduced)
+
+`getCareerHouseNetworkContributions` enumerates `pattern.planets`, but
+`satisfiesStarNetworkMinimum` in `careerPattern/careerMechanismEvidencePredicates.ts`
+requires at least two distinct relationship IDs from `getHubEstablishingEdges`.
+That function intersects each pair's establishing IDs with pattern establishing
+provenance, resolves the actual graph edge and validates its endpoints via
+`housesEstablishedByEdge`. `getEstablishedHouseSet` requires at least two distinct
+houses from those same participant-owned edges. A supporting house is also
+required, and each candidate receives only its own tier's edges.
+Direct occupation/aspect edges require the evaluated planet as source;
+lord-to-lord edges only attribute pair houses lorded by the participating planet.
+A LORD_OF edge is establishing only when the existing pair predicate promotes
+common lordship. This is the approved
+[P2-07D non-dusthana contract](../../career/phase2/P2-07D-NON-DUSTHANA-MECHANISM-DECISION-REQUEST.md).
+Collateral Jupiter occupying 11H does not meet this gate. The controlled
+regression preserves Mars' four candidate expressions, rejects collateral
+Jupiter, preserves independently qualifying Jupiter, and passes unchanged
+candidate provenance through C8 and C9 (no activation rule change).
+
+### Exact-main STANDARD runtime observation
+
+The production golden harness and the structural → graph → networks → patterns
+trace were executed independently on the audited SHA. Current pattern is a
+CLUSTER spanning houses 1,3,5,6,7,8,9,10,11,12, not a 6,8,11 STAR.
+
+| Actual expression type | Qualification | Reported mechanism participants |
+| --- | --- | --- |
+| FOREIGN_WORK_EXPRESSION | CANDIDATE | Mars, Jupiter, Venus, Saturn |
+| INSTITUTIONAL_WORK_EXPRESSION | CANDIDATE | Mars, Jupiter, Venus, Saturn |
+| ISOLATED_WORK_EXPRESSION | CANDIDATE | Mars, Jupiter, Venus, Saturn |
+| REMOTE_WORK_EXPRESSION | CANDIDATE | Mars, Jupiter, Venus, Saturn |
+
+The canonical 12↔10 pair result is:
+- establishing: `ASPECTS:PLANET:JUPITER→HOUSE:12` (also in pattern establishing provenance);
+- supporting: `LORD_OF:PLANET:JUPITER→HOUSE:10`, `LORD_OF:PLANET:VENUS→HOUSE:12`;
+- no common lord.
+
+Jupiter therefore establishes this actual pair, independently of occupying 11H.
+Removing Jupiter's four STANDARD C8 candidates solely on the STAR hypothesis
+would erase a real relationship. The observed MD remains DOES_NOT_ACTIVATE and
+C9_EXPRESSION_CANDIDATE_ONLY; no C9 interpretation is changed.
+
+The actual attribution gap is that `RULE_MECHANISM_PATTERN_DUSTHANA_12_10`
+(and the other pair/composite rules) calls the boolean
+`hasCanonicalHousePairRelationship`, whose intersection is pair-specific, but
+returns mechanism types only. In `DefaultCareerMechanismResolver.resolve`,
+those outputs become contributions without `participantId` or pair-specific
+`relationshipIds`. `buildCandidateEvidence` and `buildCandidateProvenance`
+then use all assigned pattern roles and the entire pattern's establishing edges.
+C8's canonical builder and legacy adapter faithfully propagate that broader
+mechanism provenance. Neither C8 nor C9 created the source attribution gap.
+
+### Contract gate
+
+[P2-06B](../../career/phase2/P2-06B-DUSTHANA-RELATIONSHIP-VALIDATION.md)
+freezes structural pair validation and the exact establishing edge IDs; it
+does not define mechanism participant selection. The
+[P2-07D resolver spec](../../career/phase2/P2-07D-MECHANISM-RESOLVER.md)
+specifies one candidate per mechanism type per pattern, composite subsumption,
+and evidence provenance, but does not explicitly specify whether a target
+lord is a mechanism participant when the relationship is directed, nor how
+other pattern roles may enter dusthana mechanism provenance.
+[Charter §25](../../career/phase2/P2-00-CAREER-INTELLIGENCE-CHARTER.md)
+requires relationship → planetary condition → career-house connection →
+professional mechanism, without a participant-selection table.
+
+**Owner decision required:** approve pair-establishing endpoint ownership
+for dusthana contributions, including per-pair composite attribution and
+retention of actual establishing Jupiter in STANDARD, or retain existing
+pattern-wide attribution until a separate methodology decision. This audit
+alone does not grant a new rule. No fixture/snapshot/C9 changes are authorized.
+
+### 261B validation record (pre-decision, audit and regression tests only)
+
+No production file changed. The test/document candidate is
+`c8b264623fff11078156483cfe71928bfbd2edf0` locally; the report is a
+documentation-only successor. Exact-main production observations above were
+captured in two temporary tests, then removed (1/1 passed each). Runtime tests
+used the repository's standard Vitest config, one worker, no file parallelism
+and process-local external-network denial for fixture-only verification.
+
+| Check | Observed result |
+| --- | --- |
+| New STAR resolver and expression regression files | 50 passed, including the new attribution tests; the subsequent C9 handoff extension also passed (7/7 expression integration tests). |
+| Mechanism + expression + Dasha directory run | 937 passed, 2 failed (existing expanded-network expectation in selectedCareerDashaDetectorResolution.integration.test.ts; canonical/legacy diagnostic mismatch in careerExpressionCanonicalProductionIntegration.test.ts). Run started with an equivalent STAR refactor, subsequently reverted; not exact committed-candidate certification. |
+| Resolver + expression regression files + careerPattern (no production diff) | 463 passed, 2 failed (careerPatternAnalysis and careerPatternClassification canonical chart expectations). |
+| careerPhase5bCanonicalAcceptance (no production diff) | 8 passed, 4 failed; expected STAR expression IDs and old Jupiter MD activation disagree with the actual CLUSTER pipeline. |
+| npm run lint | Exit 0 after removing temporary probes. |
+| Full test suite | Started, not yet certified; do not claim 58-failure recovery. |
+| Owner approval / release certification | Pending / not granted. |
+
+The failures were observed with no production diff from main in the latter two
+test runs; no fixtures or snapshots were regenerated. Historical four parent
+baseline failures remain under separate ownership. No merge or 261C
+reconciliation is authorized until the actual dusthana ownership contract is
+decided.

@@ -338,6 +338,57 @@ describe('careerMechanismResolver', () => {
         .not.toContain('PROFESSIONAL_GAINS');
     });
 
+    it('keeps collateral Jupiter in the graph without assigning the Mars STAR mechanisms', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 11]),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:11'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:JUPITER', 'HOUSE:8')
+      ];
+      // Include contextual edges even in the supplied provenance to exercise the
+      // independent pair/endpoint validation, not just a pre-filtered graph.
+      const input = createCareerHouseNetworkInput(
+        [6, 8, 11], edges, undefined, 'QUALIFIED', [Planet.MARS, Planet.JUPITER]
+      );
+      const result = resolver.resolve(input);
+      expect(result.candidates.map(candidate => candidate.mechanismType).sort())
+        .toEqual([...supportingTypes, ...challengingTypes].sort());
+      expect(result.candidates.every(candidate =>
+        candidate.provenance.participantIds.length === 1 &&
+        candidate.provenance.participantIds[0] === 'PLANET:MARS' &&
+        candidate.provenance.relationshipIds.every(id => !id.includes('PLANET:JUPITER'))
+      )).toBe(true);
+      expect(input.pattern.planets).toContain(Planet.JUPITER);
+      expect(input.networks[0].relationships).toEqual(edges);
+    });
+
+    it('retains Jupiter independently when its own distinct edges meet the STAR minimum', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 11]),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:11'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:JUPITER', 'HOUSE:8'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:JUPITER', 'HOUSE:6')
+      ];
+      const input = createCareerHouseNetworkInput(
+        [6, 8, 11], edges, undefined, 'QUALIFIED', [Planet.MARS, Planet.JUPITER]
+      );
+      const result = resolver.resolve(input);
+      const service = result.candidates.filter(candidate => candidate.mechanismType === 'SERVICE_EMPLOYMENT');
+      expect(service.map(candidate => candidate.provenance.participantIds))
+        .toEqual([['PLANET:JUPITER'], ['PLANET:MARS']]);
+      expect(service[0].provenance.relationshipIds).toEqual([
+        edges[7].identityKey, edges[6].identityKey
+      ].sort());
+      expect(result.candidates.filter(candidate =>
+        challengingTypes.includes(candidate.mechanismType)
+      ).every(candidate => candidate.provenance.participantIds[0] === 'PLANET:MARS')).toBe(true);
+    });
+
     it('emits no candidates for a challenging-only network', () => {
       const input = createCareerHouseNetworkInput(
         [8, 12],
