@@ -620,6 +620,19 @@ describe('Career Expression Resolver (P2-08A)', () => {
       expect(Object.isFrozen(result.provenance.houseIds)).toBe(true);
     });
 
+    it('distinguishes successful empty discovery from missing inputs', () => {
+      const result = defaultCareerExpressionResolver.resolve({
+        careerMechanismCandidates: [],
+        career10HFoundation: createMock10HFoundation(),
+        career10LFoundation: createMock10LFoundation()
+      });
+      expect(result.status).toBe('COMPLETE');
+      expect(result.executionDiagnostic).toBe('C8_EXECUTED_NO_MECHANISMS');
+      expect(result.expressions).toEqual([]);
+      expect(result.sourceMechanismIds).toEqual([]);
+      expect(result.missingInputs).toEqual([]);
+    });
+
     it('should not use Dasha/D10/transit/profession as establishing sources', () => {
       // This is enforced by the boundary test, but we verify the resolver
       // doesn't create expressions from empty inputs
