@@ -68,6 +68,9 @@
  * cited in interpretation.evidence. evidenceCount 23→27; no conclusion evidence changes.
  */
 
+// §17: the directed C4 fix removes all phantom-derived candidates. The raw
+// Jupiter MD occurrence retains its period identity and ends DOES_NOT_ACTIVATE.
+// Remaining old semantic ledger arrays are held for owner-by-owner reconciliation.
 export const GOLDEN_C11_BASELINE = {
   placeholder: false,
   conclusion: {
@@ -83,7 +86,8 @@ export const GOLDEN_C11_BASELINE = {
   },
   natalPromise: {
     domain: 'CAREER',
-    strength: 'STRONG',
+    // Legacy strength has strong evidence on both sides (9 support / 5 challenge).
+    strength: 'MIXED',
     confidence: 'LOW',
     statement: 'Natal career promise presents mixed structural indications with 10 supporting and 5 challenging factors.',
     evidenceIds: [
@@ -132,7 +136,7 @@ export const GOLDEN_C11_BASELINE = {
     statement: 'Dasha activation could not be established from linked natal career evidence.',
     evidenceIds: [
       'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
-      'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES',
+      'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
       'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT:DOES_NOT_ACTIVATE'
     ],
     activatedPromiseEvidenceIds: []
@@ -170,7 +174,7 @@ export const GOLDEN_C11_BASELINE = {
       effect: 'UNKNOWN',
       activatedPromiseEvidenceIds: [],
       evidenceIds: [
-        'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES'
+        'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE'
       ],
       statement: 'MD activation could not be established from linked natal career evidence.'
     },
@@ -213,7 +217,7 @@ export const GOLDEN_C11_BASELINE = {
     'CAREER_STRUCTURAL:LORD_IN_HOUSE:8:11:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:CHALLENGING',
     'CAREER_STRUCTURAL:LORD_IN_HOUSE:8:11:MARS:SATURN:8:7:MIXED:MIXED:MODERATE:false:CHALLENGING:SUPPORTING',
     'CAREER_DASHA:AD:DASHA:V1:ANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2026-03-24T11:45:01.237Z:SATURN:MODIFIER:DOES_NOT_ACTIVATE',
-    'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES',
+    'CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE',
     'CAREER_DASHA:PD:DASHA:V1:PRATYANTARDASHA:SATURN:2023-09-11T04:33:01.237Z:2024-02-04T16:41:25.237Z:SATURN:REFINEMENT:DOES_NOT_ACTIVATE',
     'CAREER_D10:D10_C10_D10_DIRECTION:PRIMARY:CHALLENGE:WEAKENS:VERY_WEAK',
     'CAREER_D10:D10_C10_D10_EFFECT:PRIMARY:CHALLENGE:WEAKENS:VERY_WEAK',

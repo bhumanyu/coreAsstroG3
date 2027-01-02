@@ -1091,7 +1091,7 @@ describe('P2-11G Canonical Career Foundation Builder', () => {
         {
           period: 'MD',
           effect: 'UNKNOWN',
-          evidenceIds: ['CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:ACTIVATES']
+          evidenceIds: ['CAREER_DASHA:MD:DASHA:V1:MAHADASHA:JUPITER:2021-07-23T23:45:01.237Z:2037-07-23T23:45:01.237Z:JUPITER:PRIMARY_DRIVER:DOES_NOT_ACTIVATE']
         },
         {
           period: 'AD',

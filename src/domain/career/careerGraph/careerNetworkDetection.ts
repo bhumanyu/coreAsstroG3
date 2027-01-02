@@ -185,6 +185,10 @@ function buildHouseProjection(
       // One endpoint is a house, the other is a planet
       const houseNodeId = sourceIsHouse ? sourceNode : targetNode;
       const planetNodeId = sourceIsHouse ? targetNode : sourceNode;
+      // The other endpoint can be an excluded (neutral) HOUSE. P2-02
+      // permits only an actual planet as the shared participant, not a
+      // neutral house used as an indirect bridge between career houses.
+      if (!planetNodeId.startsWith('PLANET:')) continue;
 
       const houseNum = parseHouseNode(houseNodeId);
       const direction = sourceIsHouse ? 'HOUSE_TO_PLANET' : 'PLANET_TO_HOUSE';

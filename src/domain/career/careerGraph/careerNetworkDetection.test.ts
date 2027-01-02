@@ -717,6 +717,18 @@ describe('CareerNetworkDetection', () => {
   });
 
   describe('Secondary and neutral house handling', () => {
+    it('does not connect career houses through a neutral HOUSE as if it were a planet', () => {
+      const provenance: CareerGraphProvenance = { sourceIds: ['evidence-neutral'], ruleIds: [], parentIds: [] };
+      const facts: CareerGraphFact[] = [6, 10].map(house => ({
+        sourceNode: { type: 'HOUSE', key: String(house) },
+        targetNode: { type: 'HOUSE', key: '4' },
+        relationship: 'ASPECTS',
+        provenance
+      }));
+      const graph = buildCareerAstroGraph({ facts });
+      expect(detectCareerHouseNetworks({ graph }).networks).toEqual([]);
+    });
+
     it('includes connected secondary houses and excludes neutral houses', () => {
       const provenance: CareerGraphProvenance = {
         sourceIds: ['evidence-1'],

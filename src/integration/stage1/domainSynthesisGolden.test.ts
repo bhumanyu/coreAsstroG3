@@ -29,7 +29,9 @@ describe('Domain Synthesis Golden Integration (P-028)', () => {
     const wealthSummary = analysis.domains.find((d) => d.domain === 'WEALTH');
 
     expect(careerSummary).toBeDefined();
-    expect(careerSummary?.strength === 'VERY_STRONG' || careerSummary?.strength === 'STRONG').toBe(true);
+    // Canonical C11 MIXED maps to MODERATE in the synthesis strength vocabulary.
+    expect(STAGE1_GOLDEN_CAREER.conclusion.strength).toBe('MIXED');
+    expect(careerSummary?.strength).toBe('MODERATE');
     expect(careerSummary?.primaryConclusion.length).toBeGreaterThan(0);
 
     expect(wealthSummary).toBeDefined();
@@ -40,7 +42,7 @@ describe('Domain Synthesis Golden Integration (P-028)', () => {
     expect(wealthSummary?.primaryConclusion.length).toBeGreaterThan(0);
 
     // 3. Strongest Domains
-    expect(analysis.strongestDomains).toContain('CAREER');
+    expect(analysis.strongestDomains).not.toContain('CAREER');
     expect(analysis.strongestDomains).toContain('WEALTH');
 
     // 4. Overall Conclusion

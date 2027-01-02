@@ -1,6 +1,5 @@
 import type { CareerStructuralReasoning } from '../careerStructuralReasoning';
-import type { CareerHouseRelationship } from '../careerHouseRelationship';
-import type { CareerGraphFact, CareerGraphNodeRef, CareerGraphProvenance } from './careerAstroGraphTypes';
+import type { CareerGraphFact, CareerGraphProvenance } from './careerAstroGraphTypes';
 
 /**
  * Adapter that maps C4 CareerStructuralReasoning to CareerGraphFact[].
@@ -39,14 +38,25 @@ export function buildCareerGraphFactsFromStructural(
         break;
 
       case 'LORD_ASPECT':
-        // ASPECTS: PLANET→PLANET (lordA→lordB)
+        // Direction is supplied by C4, never inferred from row ordering.
+        // An old undirected row cannot establish a directed edge.
         if (relationship.lordA && relationship.lordB) {
-          facts.push({
-            sourceNode: { type: 'PLANET', key: relationship.lordA },
-            targetNode: { type: 'PLANET', key: relationship.lordB },
-            relationship: 'ASPECTS',
-            provenance
-          });
+          if (relationship.aspectDirections?.includes('A_TO_B')) {
+            facts.push({
+              sourceNode: { type: 'PLANET', key: relationship.lordA },
+              targetNode: { type: 'PLANET', key: relationship.lordB },
+              relationship: 'ASPECTS',
+              provenance
+            });
+          }
+          if (relationship.aspectDirections?.includes('B_TO_A')) {
+            facts.push({
+              sourceNode: { type: 'PLANET', key: relationship.lordB },
+              targetNode: { type: 'PLANET', key: relationship.lordA },
+              relationship: 'ASPECTS',
+              provenance
+            });
+          }
         }
         break;
 
@@ -105,7 +115,7 @@ export function buildCareerGraphFactsFromStructural(
 
       case 'HOUSE_ASPECT':
         // ASPECTS: PLANET→HOUSE (lordA→houseB or lordB→houseA)
-        if (relationship.lordA) {
+        if (relationship.lordA && relationship.aspectDirections?.includes('A_TO_B')) {
           facts.push({
             sourceNode: { type: 'PLANET', key: relationship.lordA },
             targetNode: { type: 'HOUSE', key: String(relationship.houseB) },
@@ -113,7 +123,7 @@ export function buildCareerGraphFactsFromStructural(
             provenance
           });
         }
-        if (relationship.lordB) {
+        if (relationship.lordB && relationship.aspectDirections?.includes('B_TO_A')) {
           facts.push({
             sourceNode: { type: 'PLANET', key: relationship.lordB },
             targetNode: { type: 'HOUSE', key: String(relationship.houseA) },

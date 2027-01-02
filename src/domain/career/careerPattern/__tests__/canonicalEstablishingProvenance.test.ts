@@ -226,7 +226,7 @@ describe('canonical establishing provenance — classifyNineTen (9↔10 scope)',
 });
 
 describe('end-to-end regression — owner chart (CANONICAL_BIRTH_DETAILS)', () => {
-  it('CAREER_HOUSE_NETWORK provenance intersects getHubEstablishingEdges and mechanism candidates emit', () => {
+  it('CAREER_HOUSE_NETWORK preserves genuine hub edges but cannot emit phantom dusthana candidates', () => {
     const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
     const structural = buildCareerStructuralReasoning({ horoscope });
     const facts = buildCareerGraphFactsFromStructural(structural);
@@ -251,11 +251,15 @@ describe('end-to-end regression — owner chart (CANONICAL_BIRTH_DETAILS)', () =
     );
     expect(intersection.length).toBeGreaterThan(0);
 
-    // The STAR minimum must now pass for the MARS hub.
+    // The hub's minimum is not sufficient: the real P2-02 component is
+    // CLUSTER, not STAR. Neither dusthana pair has a true establishing edge.
     expect(satisfiesStarNetworkMinimum(pattern, Planet.MARS, network!)).toBe(true);
-
-    // Full canonical pipeline: mechanism candidates must emit (> 0).
+    expect(pattern.topology).toBe('CLUSTER');
+    expect(graph.edges.some(e => e.identityKey === 'ASPECTS:PLANET:JUPITER→HOUSE:12')).toBe(false);
+    expect(graph.edges.some(e => e.identityKey === 'ASPECTS:PLANET:VENUS→HOUSE:7')).toBe(true);
+    expect(getDirectHouseRelationshipIdsWithSeparation(network!, 8, 10).establishingIds).toEqual([]);
+    expect(getDirectHouseRelationshipIdsWithSeparation(network!, 12, 10).establishingIds).toEqual([]);
     const foundation = buildCanonicalCareerFoundation({ horoscope });
-    expect(foundation.resolvedMechanisms.length).toBeGreaterThan(0);
+    expect(foundation.resolvedMechanisms).toEqual([]);
   });
 });

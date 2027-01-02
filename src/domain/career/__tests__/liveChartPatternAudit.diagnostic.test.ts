@@ -255,12 +255,19 @@ describe('Career pattern detection — live-chart report-only audit (Bokaro/Virg
     }).map(edge => edge.identityKey);
     expect(unsupportedAspectIds, 'Every directed aspect must be grounded in C4 source facts').toEqual([]);
 
-    // Historical frozen-fixture assertion: retain until the graph fix is verified.
-    expect(networks).toHaveLength(0);
+    // P2-02 includes secondary houses; the independently grounded C4 edges
+    // connect nine relevant houses here, not an empty network.
+    expect(networks).toHaveLength(1);
+    expect(networks[0]).toMatchObject({
+      houses: [1, 2, 3, 5, 6, 8, 9, 10, 11],
+      topology: 'CLUSTER',
+      direction: 'BIDIRECTIONAL'
+    });
+    expect(networks[0].relationships).toHaveLength(17);
     // The audit's manual assembly must not drift from the canonical pipeline.
     expect(auditPatternIds).toEqual(foundationPatternIds);
     expect(canonicalPatterns.patterns.length).toBe(foundation.metadata.totalPatterns);
-    expect(foundation.patternCandidates).toHaveLength(0);
+    expect(foundation.patternCandidates).toHaveLength(1);
     // Sanity: the pipeline actually ran and produced structural evidence.
     expect(relationships.length).toBeGreaterThan(0);
     expect(graph.edges.length).toBeGreaterThan(0);

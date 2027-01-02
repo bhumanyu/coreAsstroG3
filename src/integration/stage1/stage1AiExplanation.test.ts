@@ -121,8 +121,12 @@ describe('Stage-1 AI Explanation Service Integration', () => {
     const domainInterpretations = [STAGE1_GOLDEN_CAREER, STAGE1_GOLDEN_WEALTH];
     const lifeAnalysis = buildLifeAnalysis(domainInterpretations);
 
-    // Pick a real domain evidence ID from the career domain interpretation
-    const targetCareerEvidenceId = STAGE1_GOLDEN_CAREER.evidence[0].id;
+    // A real occurrence alone is not enough: the first C4 occurrence is
+    // NEUTRAL after facet qualification. Use a real SUPPORTING occurrence
+    // for this positive citation control without relaxing the resolver.
+    const supporting = STAGE1_GOLDEN_CAREER.evidence.find(evidence => evidence.polarity === 'SUPPORTING');
+    expect(supporting).toBeDefined();
+    const targetCareerEvidenceId = supporting!.id;
 
     const mockAiProvider: AiProvider = {
       identity: {
