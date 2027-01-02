@@ -1075,3 +1075,53 @@ The original full suite was stopped in §16 due external geocoding risk; for thi
 ### 17.4 Follow-up non-vacuous controls
 
 The root-authority rejection control now mutates the already-MIXED selected source to a different direction and explicitly asserts that the mutation differs; the independent control passed (1 passed, 130 skipped). The malformed-aspect control verifies the existing `hasEstablishedCareerPromise` gate is false and C9 returns INSUFFICIENT_DATA, not a fabricated nonactivation verdict. The C4 sixth-house conjunction is represented by two distinct semantic facets (EMPLOYMENT_SERVICE and ADVERSITY_DISPUTE) with one correlation key; the test now checks both without double-counting the relationship. The unqualified contextual semantics assertion checks the explicit UNQUALIFIED status and statement. The CW05 compatibility status assertion allows MIXED in the existing FinalDomainStatus/DomainStrength vocabulary. These four focused tests passed (4 passed, 177 skipped). A06 was reworked to assert an actual selected canonical SUPPORT occurrence from the provider's submitted AI-02 claims, including exact occurrence namespace and ledger identity; the focused test passed (1 passed, 76 skipped). No production AI, C4 qualification or C9 policy changes. The original three independent dispositions remain three classifications: two test controls repaired, one AI collision control held. These late narrow fixes are not reflected in the initially launched broader run's earlier failures; use the targeted reruns for those assertions.
+
+### 17.5 Completed post-correction scoped suite
+
+`npx vitest run src/domain/career --maxWorkers=3` (offline preload, default and JSON reporters) completed with **139/150 files passed, 4,201/4,224 tests passed, 23 failed, 5 snapshot mismatches**. The run launched before the §17.4 final controls. Five of the 23 (root-owner no-op, CW05 vocabulary, sixth-house facets, unqualified statement, malformed-aspect gate) subsequently passed their isolated retests; this is not an arithmetic substitute for another full Career run. The remaining scoped assertions are dispositioned as follows:
+
+| Test | Count | Disposition |
+|---|---:|---|
+| CareerDomainInterpreterV2 E-03 frozen period acceptance | 4 | S, hold frozen owner record; verified C9 verdict or direction/strength change, preserve period chain. |
+| CareerDomainInterpreterV2 C11 regression | 1 | S, hold exact evidence ledger until every identity is reviewed. |
+| CareerDomainInterpreterV2StructuralIntegration | 4 | S, hold qualified MIXED fixture replacement (non-vacuous). |
+| careerDashaC9ActivationTrace | 3 | 261C snapshot, no regeneration. |
+| careerDashaReconciliationTrace | 1 | 261C snapshot, no regeneration. |
+| goldenCareerAcceptance live C9 diagnostic | 1 | 261C inline snapshot, no regeneration. Explicit assertions preceding it pass. |
+| careerExpressionCanonicalProductionIntegration C9W-004/005 | 2 | S, hold expression-bearing control replacement. |
+| canonicalCareerFoundationBuilder regression | 1 | Hold legacy confidence MODERATE vs LOW until policy/owner trace. |
+| selectedCareerDashaActivation CANONICAL_STATUS | 1 | S, chart has no canonical mechanism after directed graph correction, hold positive eligibility control replacement. |
+
+The earlier §17.2 reference to four snapshots counted the separate diagnostic trace cases before the golden live C9 inline assertion advanced to its snapshot. Total now five; none updated.
+
+### 17.6 Full offline validation (completed)
+
+`npx vitest run --maxWorkers=4` with the §17.3 offline preload and JSON reporter: **488 passed / 25 failed files (513); 12,254 passed / 64 failed / 5 skipped tests (12,323)**. Four snapshots failed in this earlier test load; the later scoped run reached a fifth inline snapshot after its explicit diagnostic assertion was corrected. Worker-timeout files completed with assertions rather than worker timeouts. This is not the exact final tree's full run: it began before the late targeted changes above. Both final `npx tsc --noEmit` and `npm run lint` exited zero, including the late test repairs. `git diff --check` passed. No snapshot regeneration. The offline guard restricts live external integration, so this does not certify those requests.
+
+All 23 Career-domain failures in the earlier full run correspond to the §17.5 inventory (its live C9 test stopped one assertion earlier). The other 41 assertions are recorded below. These are additional full-suite observations, **not a re-count of the historical 36**. The 15 release-only cases are independently reproduced; remaining downstream contracts must be traced before expectations are updated. The observed first-assertion difference is not by itself proof of a production defect or stale expectation.
+
+| File / individual test(s) | Count | Observed first failure and disposition |
+|---|---:|---|
+| goldenAcceptance: real CAREER acceptance surfaces | 1 | PARTIAL status mismatch; hold surface owner trace. |
+| goldenAcceptance: approved golden baselines; separate canonical-baseline/surface gates | 2 | S, same held reviewed-baseline ledger as §17.2; preserve both gates. |
+| goldenAcceptanceRendererAdapters: Career conclusion projection | 1 | INSUFFICIENT_DATA vs PARTIAL; hold exact model status derivation. |
+| aiExplanationService: real provider boundary A06 | 1 | S, selected occurrence control repaired and targeted retest passed (§17.4). |
+| aiExplanationService: canonical namespace precedence | 1 | I, invalid/unselected collision target; hold positive-control replacement (§17.2). |
+| CareerFix10PresentationAcceptance: mixed/mixed D1, Jupiter/D10, confidence | 1 | Strength assertion passes; missing READY natal narrative claim, hold source/selection trace. |
+| productAnalysisService.integration: full selectedPeriod DTO | 1 | Exact PBA-06 DTO differs; hold field-owner audit. |
+| birthValidationRegression: valid input product analysis | 1 | READY vs PARTIAL; hold product-status owner trace. |
+| canonicalPath A, K, L, M, N, O, P | 7 | Each stops at READY vs PARTIAL before invocation, identity or direction-merge invariant; hold status trace and rerun original invariants. Not a worker timeout. |
+| careerFix01Baseline: existing-chart-c | 1 | READY vs PARTIAL; hold product-status owner trace. |
+| careerFix03bExpressionAcceptance: real C8 inventory/qualification separation | 1 | 0 vs positive count; verified canonical chart no longer has candidates, hold non-vacuous replacement. |
+| careerFix04ProfessionAcceptance: canonical C8 expressions and mixed gate | 1 | Empty expressions vs four former Jupiter expressions; graph trace verifies these four unsupported, hold full profession contract audit. |
+| careerInsightsCanonicalAcceptance: technical.source family | 1 | Three vs four emitted families; hold missing-source lineage trace. |
+| careerLocaleFieldGuard: CareerViewModel string fields | 1 | Three newly reported paths; hold explicit field classification. |
+| careerLocaleFieldGuard: CareerInsightsViewModel string fields | 1 | 23 absent paths; hold classification inventory audit (absence may be chart-specific). |
+| careerPhase5bCanonicalAcceptance: producer outputs | 1 | INSUFFICIENT_DATA vs COMPLETE; hold producer-owner trace. |
+| careerPhase5bCanonicalAcceptance: product projection | 1 | Empty four-item expected list; hold field and owner trace. |
+| careerPhase5bCanonicalAcceptance: Career/Insights selectors | 1 | Empty four-item expected list; hold selector/authority trace. |
+| careerPhase5bCanonicalAcceptance: occurrence identity/first-wins | 1 | 55 vs 59 occurrences; hold exact identity map, not just count. |
+| calculationValidation: DASHA-TIMELINE-1-KETU, -2-VENUS, -3-SUN, -4-MOON, -5-MARS, -6-RAHU, -7-JUPITER, -8-SATURN, -9-MERCURY | 9 | Independent release-only RG-09, each missing AD reference period, reproduced in §16.8 before this graph change; no calculation edits. |
+| calculationValidation: DASHA-BOUNDARY-APPROX-ONE, -APPROX-ZERO, -EXACT; DASHA-CUTOFF-MD, -AD, -PD | 6 | Same independent release-only RG-09 missing AD reference period, each independently reproduced in §16.8. |
+
+Do not merge as a green certification: explicit unresolved contracts remain, including the complete C11 golden semantic ledger and qualified expression/MIXED controls. The production graph grounding correction and targeted acceptance controls are verified; 261C remains separate.
