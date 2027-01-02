@@ -11,12 +11,8 @@ import {
   getHubEstablishingEdges,
   satisfiesStarNetworkMinimum
 } from '../../careerPattern/careerMechanismEvidencePredicates';
-import { createParticipantId } from '../../careerParticipantRoles/participantRoleUtils';
+import { createParticipantId, parseParticipantId } from '../../careerParticipantRoles/participantRoleUtils';
 import {
-  hasDirectedHouseRelationship,
-  hasCommonLordRelationship,
-  hasDirectHouseRelationship,
-  getDirectHouseRelationshipIds,
   getDirectHouseRelationshipIdsWithSeparation
 } from '../../careerPattern/careerPatternPredicates';
 
@@ -196,8 +192,8 @@ function getCareerHouseNetworkContributions(
 }
 
 /**
- * Helper to check if a specific house-pair relationship exists among the pattern's
- * establishing relationships using canonical edge resolution.
+ * Resolve pair-specific mechanism ownership from the pattern's establishing
+ * relationships using canonical edge resolution.
  *
  * This function uses the frozen P2-06A predicates (getDirectHouseRelationshipIdsWithSeparation)
  * to verify the *specific* house-pair relationship exists in the source networks,
@@ -226,45 +222,81 @@ function getCareerHouseNetworkContributions(
  * @param input - The resolution input containing networks
  * @param houseA - First house number
  * @param houseB - Second house number
- * @returns true if the specific house-pair relationship exists in establishing relationships
+ * @returns Pair-owned contribution scope, or undefined without resolved establishing owners.
  */
+function getDusthanaPairScope(
+  input: CareerMechanismResolutionInput,
+  houseA: number,
+  houseB: number
+): Omit<CareerMechanismCandidateContribution, 'mechanismType'> | undefined {
+  const { networks, pattern } = input;
+  if (!pattern.houses.includes(houseA) || !pattern.houses.includes(houseB)) return undefined;
+
+  const patternEstablishingIds = new Set(pattern.provenance.establishingRelationshipIds);
+  const participantIds = new Set<ParticipantId>();
+  const relationshipIds = new Set<string>();
+
+  for (const network of networks) {
+    if (!pattern.networkIds.includes(network.networkId) ||
+        !network.houses.includes(houseA) || !network.houses.includes(houseB)) continue;
+
+    const pair = getDirectHouseRelationshipIdsWithSeparation(network, houseA, houseB);
+    for (const relationshipId of pair.establishingIds) {
+      if (!patternEstablishingIds.has(relationshipId)) continue;
+      const matches = network.relationships.filter(edge => edge.identityKey === relationshipId);
+      if (matches.length !== 1) continue;
+      const edge = matches[0];
+      const source = parseParticipantId(edge.sourceNodeId);
+      if (!source) continue;
+
+      // Owner-approved dusthana ownership: directed planet→house edges belong
+      // only to the source lord; a target-house lord is supporting context,
+      // not an establishing endpoint. Lord↔lord edges retain both endpoints.
+      // Common-lord promotion is already governed by the frozen pair predicate.
+      // Never infer a participant from graph membership or a relationship ID.
+      const owners: ParticipantId[] = [source];
+      if (edge.type === 'LORD_OF') {
+        if (!pair.hasCommonLord || !edge.targetNodeId.startsWith('HOUSE:')) continue;
+      } else if (edge.type === 'OCCUPIES' ||
+                 (edge.type === 'ASPECTS' && edge.targetNodeId.startsWith('HOUSE:'))) {
+        if (edge.targetNodeId !== `HOUSE:${houseA}` && edge.targetNodeId !== `HOUSE:${houseB}`) continue;
+      } else if (edge.type === 'CONJUNCT' || edge.type === 'ASPECTS' || edge.type === 'EXCHANGES') {
+        const target = parseParticipantId(edge.targetNodeId);
+        if (!target) continue;
+        owners.push(target);
+      } else {
+        continue;
+      }
+      relationshipIds.add(relationshipId);
+      owners.forEach(owner => participantIds.add(owner));
+    }
+  }
+
+  if (relationshipIds.size === 0 || participantIds.size === 0) return undefined;
+  return {
+    // No singular participantId: preserve one candidate per mechanism type/pattern.
+    participantIds: [...participantIds].sort(),
+    houseIds: [houseA, houseB].sort((a, b) => a - b),
+    relationshipIds: [...relationshipIds].sort()
+  };
+}
+
+function getDusthanaPairContributions(
+  input: CareerMechanismResolutionInput,
+  houseA: number,
+  houseB: number,
+  mechanismTypes: readonly CareerMechanismType[]
+): readonly CareerMechanismCandidateContribution[] {
+  const scope = getDusthanaPairScope(input, houseA, houseB);
+  return scope ? mechanismTypes.map(mechanismType => ({ mechanismType, ...scope })) : [];
+}
+
 function hasCanonicalHousePairRelationship(
   input: CareerMechanismResolutionInput,
   houseA: number,
   houseB: number
 ): boolean {
-  const { networks, pattern } = input;
-
-  // Check if pattern has the required houses
-  if (!pattern.houses.includes(houseA) || !pattern.houses.includes(houseB)) {
-    return false;
-  }
-
-  // Check if pattern has establishing relationship IDs
-  if (pattern.provenance.establishingRelationshipIds.length === 0) {
-    return false;
-  }
-
-  // Collect establishing edge IDs for the house pair across all networks
-  const pairEstablishingIds: string[] = [];
-  for (const network of networks) {
-    // Check if network contains both houses
-    if (!network.houses.includes(houseA) || !network.houses.includes(houseB)) {
-      continue;
-    }
-
-    // Use getDirectHouseRelationshipIdsWithSeparation to get only establishing IDs
-    // This matches the dusthana relationship semantics from P2-06B
-    const result = getDirectHouseRelationshipIdsWithSeparation(network, houseA, houseB);
-    pairEstablishingIds.push(...result.establishingIds);
-  }
-
-  // Compute intersection: pairEstablishingIds ∩ pattern.provenance.establishingRelationshipIds
-  const patternEstablishingIds = new Set(pattern.provenance.establishingRelationshipIds);
-  const intersection = pairEstablishingIds.filter(id => patternEstablishingIds.has(id));
-
-  // Return true only if intersection is non-empty
-  return intersection.length > 0;
+  return getDusthanaPairScope(input, houseA, houseB) !== undefined;
 }
 
 /**
@@ -286,6 +318,9 @@ const RULE_MECHANISM_PATTERN_DUSTHANA_8_10: CareerMechanismResolutionRule = Obje
 
   resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[] {
     return MECHANISMS_8_TO_10;
+  },
+  resolveCandidates(input: CareerMechanismResolutionInput) {
+    return getDusthanaPairContributions(input, 8, 10, MECHANISMS_8_TO_10);
   }
 });
 
@@ -307,6 +342,9 @@ const RULE_MECHANISM_PATTERN_DUSTHANA_12_10: CareerMechanismResolutionRule = Obj
 
   resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[] {
     return MECHANISMS_12_TO_10;
+  },
+  resolveCandidates(input: CareerMechanismResolutionInput) {
+    return getDusthanaPairContributions(input, 12, 10, MECHANISMS_12_TO_10);
   }
 });
 
@@ -341,6 +379,12 @@ const RULE_MECHANISM_PATTERN_DUSTHANA_COMPOSITE_8_12_10: CareerMechanismResoluti
 
   resolve(input: CareerMechanismResolutionInput): readonly CareerMechanismType[] {
     return MECHANISMS_COMPOSITE_8_12_10;
+  },
+  resolveCandidates(input: CareerMechanismResolutionInput) {
+    return [
+      ...getDusthanaPairContributions(input, 8, 10, MECHANISMS_8_TO_10),
+      ...getDusthanaPairContributions(input, 12, 10, MECHANISMS_12_TO_10)
+    ];
   }
 });
 

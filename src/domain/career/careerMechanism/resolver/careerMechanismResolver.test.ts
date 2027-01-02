@@ -145,6 +145,120 @@ describe('careerMechanismResolver', () => {
     });
   });
 
+  describe('Dusthana pair-owned mechanism participants', () => {
+    const mk = (houses: number[], edges: CareerGraphEdge[], planets: Planet[]) =>
+      createMockInput({
+        houses, networkHouses: houses, networkRelationships: edges,
+        establishingRelationshipIds: edges.map(edge => edge.identityKey),
+        topology: 'CLUSTER', networkTopology: 'CLUSTER', status: 'QUALIFIED',
+        family: 'CAREER_HOUSE_NETWORK', classification: 'CAREER_HOUSE_NETWORK', planets,
+        participantRoles: planets.map(planet => ({
+          participantId: `PLANET:${planet}`, primaryRole: 'CORE', isChallenging: false,
+          roleEvidence: [], explanation: 'Pattern participant'
+        }))
+      });
+
+    it('retains both actual lords of a lord-to-lord edge in one candidate per type', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:12'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'PLANET:SATURN'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11')
+      ];
+      const input = mk([10, 11, 12], edges, [Planet.MARS, Planet.SATURN, Planet.JUPITER]);
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(4);
+      for (const candidate of candidates) {
+        expect(candidate.provenance.participantIds).toEqual(['PLANET:MARS', 'PLANET:SATURN']);
+        expect(candidate.provenance.relationshipIds).toEqual([edges[2].identityKey]);
+      }
+      expect(new Set(candidates.map(item => item.mechanismType)).size).toBe(4);
+    });
+
+    it('attributes directed 12↔10 to its source only and rejects collateral role/evidence', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:12'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:10'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11')
+      ];
+      const base = mk([1, 3, 5, 6, 7, 8, 9, 10, 11, 12], edges,
+        [Planet.MARS, Planet.SATURN, Planet.JUPITER]);
+      const input = { ...base, establishingEvidence: [{
+        evidenceId: 'COLLATERAL_JUPITER', source: 'PARTICIPANT_ROLE' as const,
+        role: 'ESTABLISHING' as const, participantIds: ['PLANET:JUPITER'],
+        relationshipIds: [edges[3].identityKey], patternId: base.pattern.patternId,
+        explanation: 'Collateral only'
+      }] };
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(4);
+      for (const candidate of candidates) {
+        expect(candidate.provenance.participantIds).toEqual(['PLANET:MARS']);
+        expect(candidate.provenance.houseIds).toEqual([10, 12]);
+        expect(candidate.provenance.relationshipIds).toEqual([edges[2].identityKey]);
+        expect(candidate.evidence.every(row => !row.participantIds.includes('PLANET:JUPITER'))).toBe(true);
+        expect(candidate.provenance.evidenceIds).not.toContain('COLLATERAL_JUPITER');
+      }
+      expect(input.networks[0].relationships).toEqual(edges);
+    });
+
+    it('retains STANDARD-shaped Jupiter via its own 10th lord aspect to 12H, not occupation of 11H', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:JUPITER', 'HOUSE:10'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:VENUS', 'HOUSE:12'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:JUPITER', 'HOUSE:12'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:SATURN', 'HOUSE:7')
+      ];
+      const input = mk([1, 3, 5, 6, 7, 8, 9, 10, 11, 12], edges,
+        [Planet.MARS, Planet.SATURN, Planet.JUPITER, Planet.VENUS]);
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(4);
+      for (const candidate of candidates) {
+        expect(candidate.provenance.participantIds).toEqual(['PLANET:JUPITER']);
+        expect(candidate.provenance.relationshipIds).toEqual([edges[2].identityKey]);
+      }
+      expect(resolver.resolve({ ...input, networks: [{ ...input.networks[0], relationships: [...edges].reverse() }] }).candidates)
+        .toEqual(candidates);
+    });
+
+    it('keeps independent directed owners and common-lord evidence without duplicate mechanism types', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:12'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:SATURN', 'HOUSE:12')
+      ];
+      const input = mk([10, 12], edges, [Planet.MARS, Planet.SATURN]);
+      const candidates = resolver.resolve(input).candidates;
+      expect(candidates).toHaveLength(4);
+      expect(candidates.every(item => item.provenance.participantIds.join() === 'PLANET:MARS,PLANET:SATURN')).toBe(true);
+      const common = createCommonLordEdges([10, 12]);
+      const commonCandidates = resolver.resolve(mk([10, 12], common, [Planet.MARS])).candidates;
+      expect(commonCandidates).toHaveLength(4);
+      expect(commonCandidates.every(item => item.provenance.participantIds.join() === 'PLANET:MARS')).toBe(true);
+      expect(commonCandidates[0].provenance.relationshipIds).toEqual(common.map(edge => edge.identityKey).sort());
+    });
+
+    it('preserves composite pair-specific ownership and one candidate per mechanism type', () => {
+      const edges = [
+        createCareerGraphEdge('LORD_OF', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:SATURN', 'HOUSE:12'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:JUPITER', 'HOUSE:10'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:10'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:SATURN', 'HOUSE:10')
+      ];
+      const candidates = resolver.resolve(mk([8, 10, 12], edges, [Planet.MARS, Planet.SATURN, Planet.JUPITER])).candidates;
+      expect(candidates).toHaveLength(12);
+      expect(new Set(candidates.map(item => item.mechanismType)).size).toBe(12);
+      const research = candidates.find(item => item.mechanismType === 'RESEARCH');
+      const foreign = candidates.find(item => item.mechanismType === 'FOREIGN_WORK');
+      expect(research?.provenance).toMatchObject({ participantIds: ['PLANET:MARS'], houseIds: [8, 10], relationshipIds: [edges[3].identityKey] });
+      expect(foreign?.provenance).toMatchObject({ participantIds: ['PLANET:SATURN'], houseIds: [10, 12], relationshipIds: [edges[4].identityKey] });
+    });
+  });
+
   describe('Negative cases - firewall test', () => {
     it('should not emit candidates when house pair present but no establishing relationship', () => {
       // Pattern has houses 8 and 10, but no establishing relationship between them
@@ -336,6 +450,57 @@ describe('careerMechanismResolver', () => {
         .toEqual(expect.arrayContaining(challengingTypes));
       expect(result.candidates.map(candidate => candidate.mechanismType))
         .not.toContain('PROFESSIONAL_GAINS');
+    });
+
+    it('keeps collateral Jupiter in the graph without assigning the Mars STAR mechanisms', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 11]),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:11'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:JUPITER', 'HOUSE:8')
+      ];
+      // Include contextual edges even in the supplied provenance to exercise the
+      // independent pair/endpoint validation, not just a pre-filtered graph.
+      const input = createCareerHouseNetworkInput(
+        [6, 8, 11], edges, undefined, 'QUALIFIED', [Planet.MARS, Planet.JUPITER]
+      );
+      const result = resolver.resolve(input);
+      expect(result.candidates.map(candidate => candidate.mechanismType).sort())
+        .toEqual([...supportingTypes, ...challengingTypes].sort());
+      expect(result.candidates.every(candidate =>
+        candidate.provenance.participantIds.length === 1 &&
+        candidate.provenance.participantIds[0] === 'PLANET:MARS' &&
+        candidate.provenance.relationshipIds.every(id => !id.includes('PLANET:JUPITER'))
+      )).toBe(true);
+      expect(input.pattern.planets).toContain(Planet.JUPITER);
+      expect(input.networks[0].relationships).toEqual(edges);
+    });
+
+    it('retains Jupiter independently when its own distinct edges meet the STAR minimum', () => {
+      const edges = [
+        ...createCommonLordEdges([6, 11]),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:MARS', 'HOUSE:8'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:6'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:MARS', 'HOUSE:11'),
+        createCareerGraphEdge('LORD_OF', 'PLANET:JUPITER', 'HOUSE:8'),
+        createCareerGraphEdge('OCCUPIES', 'PLANET:JUPITER', 'HOUSE:11'),
+        createCareerGraphEdge('ASPECTS', 'PLANET:JUPITER', 'HOUSE:6')
+      ];
+      const input = createCareerHouseNetworkInput(
+        [6, 8, 11], edges, undefined, 'QUALIFIED', [Planet.MARS, Planet.JUPITER]
+      );
+      const result = resolver.resolve(input);
+      const service = result.candidates.filter(candidate => candidate.mechanismType === 'SERVICE_EMPLOYMENT');
+      expect(service.map(candidate => candidate.provenance.participantIds))
+        .toEqual([['PLANET:JUPITER'], ['PLANET:MARS']]);
+      expect(service[0].provenance.relationshipIds).toEqual([
+        edges[7].identityKey, edges[6].identityKey
+      ].sort());
+      expect(result.candidates.filter(candidate =>
+        challengingTypes.includes(candidate.mechanismType)
+      ).every(candidate => candidate.provenance.participantIds[0] === 'PLANET:MARS')).toBe(true);
     });
 
     it('emits no candidates for a challenging-only network', () => {

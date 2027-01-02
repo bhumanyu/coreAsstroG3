@@ -2,6 +2,7 @@ import { validateDusthanaRelationships, summarizeDusthanaRelationshipValidation 
 import type { CareerHouseNetwork } from '../careerGraph/careerHouseNetworkTypes';
 import type { CareerGraphEdge, CareerGraphProvenance } from '../careerGraph/careerAstroGraphTypes';
 import { Planet } from '../../../types';
+import { getDirectHouseRelationshipIdsWithSeparation } from './careerPatternPredicates';
 
 /**
  * Type guard to check if a string is a valid Planet enum value.
@@ -58,6 +59,35 @@ function makeRelationship(overrides: Partial<CareerGraphEdge> = {}): CareerGraph
 }
 
 describe('Dusthana Relationship Validation', () => {
+  it('keeps the STANDARD-shaped reverse 10L→12H aspect establishing and 11H occupancy contextual', () => {
+    const network = makeNetwork({
+      houses: [1, 3, 5, 6, 7, 8, 9, 10, 11, 12], topology: 'CLUSTER',
+      lords: [Planet.JUPITER, Planet.VENUS, Planet.MARS, Planet.SATURN],
+      relationships: [
+        makeRelationship({ sourceNodeId: 'PLANET:JUPITER', targetNodeId: 'HOUSE:10', identityKey: 'LORD_OF:PLANET:JUPITER→HOUSE:10' }),
+        makeRelationship({ sourceNodeId: 'PLANET:VENUS', targetNodeId: 'HOUSE:12', identityKey: 'LORD_OF:PLANET:VENUS→HOUSE:12' }),
+        makeRelationship({ type: 'ASPECTS', sourceNodeId: 'PLANET:JUPITER', targetNodeId: 'HOUSE:12', identityKey: 'ASPECTS:PLANET:JUPITER→HOUSE:12' }),
+        makeRelationship({ type: 'OCCUPIES', sourceNodeId: 'PLANET:JUPITER', targetNodeId: 'HOUSE:11', identityKey: 'OCCUPIES:PLANET:JUPITER→HOUSE:11' }),
+        makeRelationship({ type: 'OCCUPIES', sourceNodeId: 'PLANET:MARS', targetNodeId: 'HOUSE:8', identityKey: 'OCCUPIES:PLANET:MARS→HOUSE:8' })
+      ]
+    });
+    const pair = getDirectHouseRelationshipIdsWithSeparation(network, 12, 10);
+    expect(pair).toEqual({
+      establishingIds: ['ASPECTS:PLANET:JUPITER→HOUSE:12'],
+      supportingIds: ['LORD_OF:PLANET:JUPITER→HOUSE:10', 'LORD_OF:PLANET:VENUS→HOUSE:12'],
+      hasCommonLord: false
+    });
+    const result = validateDusthanaRelationships([network]);
+    const relationship = result.validations.find(row =>
+      row.dusthanaHouse === 12 && row.careerAnchorHouse === 10 && row.relationshipType === 'CROSS_LORDSHIP'
+    );
+    expect(relationship?.status).toBe('VALIDATED');
+    // The structural validator keeps the supporting lordship context too.
+    // Mechanism ownership uses the separated canonical pair result, not every
+    // validator reference.
+    expect(relationship?.relationshipIds).toEqual([...pair.establishingIds, ...pair.supportingIds].sort());
+  });
+
   describe('Common Lord detection', () => {
     it('detects COMMON_LORD for 8↔10 with shared Saturn', () => {
       const network = makeNetwork({

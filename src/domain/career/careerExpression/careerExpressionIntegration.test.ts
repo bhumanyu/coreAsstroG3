@@ -54,6 +54,11 @@ import type { QualifiedCareerPattern } from '../careerPatternQualification/caree
 import type { CareerMechanismResolutionInput } from '../careerMechanism/resolver/careerMechanismResolverTypes';
 import { DefaultCareerMechanismResolver } from '../careerMechanism/resolver/defaultCareerMechanismResolver';
 import { adaptMechanismExpressionToLegacy } from './mechanismExpressionToLegacyAdapter';
+import { buildCareerExpressionCanonicalResult } from './careerExpressionCanonicalBuilder';
+import { buildCareerDashaAnalysis } from '../careerDasha/careerDashaIntegration';
+import { buildCareerNatalAnalysis } from '../careerNatalConvergence';
+import { calculateHoroscope } from '../../../engine/astroEngine';
+import { CANONICAL_BIRTH_DETAILS } from '../../../test/fixtures/canonicalChart';
 
 /**
  * True end-to-end integration test for P2-08A.
@@ -163,6 +168,153 @@ describe('Career Expression Integration (P2-08A)', () => {
         expression.strength === 'UNAVAILABLE'
       )).toBe(true);
     });
+  });
+
+  it('does not propagate collateral 11H Jupiter into the Mars expressions; independent Jupiter evidence remains eligible', () => {
+    const base = createMarsCareerHouseNetworkInput();
+    const edge = (type: CareerGraphEdgeType, planet: Planet, house: number): CareerGraphEdge => {
+      const sourceNodeId = `PLANET:${planet}`;
+      const targetNodeId = `HOUSE:${house}`;
+      const identityKey = buildCareerGraphEdgeIdentityKey(type, sourceNodeId, targetNodeId);
+      return { edgeId: `EDGE:${identityKey}`, type, sourceNodeId, targetNodeId, identityKey,
+        provenance: { sourceIds: [], ruleIds: [], parentIds: [] } };
+    };
+    const marsEdges = [
+      edge('LORD_OF', Planet.MARS, 6), edge('LORD_OF', Planet.MARS, 11),
+      edge('OCCUPIES', Planet.MARS, 8), edge('ASPECTS', Planet.MARS, 6),
+      edge('ASPECTS', Planet.MARS, 11)
+    ];
+    const collateral = edge('OCCUPIES', Planet.JUPITER, 11);
+    const run = (independent: boolean) => {
+      const ownEdges = independent
+        ? [edge('LORD_OF', Planet.JUPITER, 8), edge('ASPECTS', Planet.JUPITER, 6)]
+        : [];
+      const relationships = [...marsEdges, collateral, ...ownEdges];
+      const relationshipIds = relationships.map(item => item.identityKey);
+      const establishingRelationshipIds = [...marsEdges.slice(2), ...(independent ? [collateral, ownEdges[1]] : [])]
+        .map(item => item.identityKey);
+      const pattern: CareerPattern = {
+        ...base.pattern,
+        planets: [Planet.MARS, Planet.JUPITER],
+        relationshipIds,
+        provenance: { ...base.pattern.provenance, relationshipIds, establishingRelationshipIds,
+          supportingRelationshipIds: relationshipIds.filter(id => !establishingRelationshipIds.includes(id)) }
+      };
+      const input: CareerMechanismResolutionInput = {
+        ...base, pattern,
+        qualification: { ...base.qualification, planets: pattern.planets, sourcePattern: pattern },
+        networks: [{ ...base.networks[0], relationships }]
+      };
+      const mechanisms = new DefaultCareerMechanismResolver().resolve(input).candidates;
+      const analysis = defaultCareerExpressionResolver.resolve({ careerMechanismCandidates: mechanisms });
+      const canonical = buildCareerExpressionCanonicalResult({ expressionAnalysis: analysis, mechanismCandidates: mechanisms });
+      const adapted = adaptMechanismExpressionToLegacy(canonical, mechanisms);
+      expect(input.networks[0].relationships).toContain(collateral);
+      expect(canonical.expressions.every(item => item.qualificationStatus === 'CANDIDATE')).toBe(true);
+      expect(adapted.expressions.every(item => item.direction === 'UNAVAILABLE' && item.strength === 'UNAVAILABLE')).toBe(true);
+      return { canonical, adapted, mechanisms };
+    };
+    const collateralOnly = run(false);
+    expect(collateralOnly.canonical.expressions.map(item => item.expressionType).sort()).toEqual([
+      'CRISIS_MANAGEMENT_WORK', 'ISOLATED_WORK_EXPRESSION', 'RESEARCH_WORK', 'SERVICE_WORK'
+    ]);
+    expect(collateralOnly.mechanisms.every(item => item.provenance.participantIds.join() === 'PLANET:MARS')).toBe(true);
+    expect(collateralOnly.adapted.expressions.every(item =>
+      item.evidence.length > 0 && item.evidence.every(ev => ev.planets.join() === Planet.MARS)
+    )).toBe(true);
+
+    // Use a real engine horoscope for the read-only C9 handoff. The controlled
+    // STAR inputs above test attribution rather than chart/pattern detection.
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const timing = {
+      mahadasha: { planet: Planet.JUPITER, start: '2020-01-01', end: '2030-01-01' },
+      antardasha: { planet: Planet.MARS, start: '2020-01-01', end: '2022-01-01' }
+    };
+    const activeHoroscope = {
+      ...horoscope, dashaInterpretation: { current: timing }
+    } as typeof horoscope;
+    const canonicalBefore = JSON.stringify(collateralOnly.canonical);
+    const c9 = buildCareerDashaAnalysis({
+      horoscope: activeHoroscope,
+      natal: buildCareerNatalAnalysis({ horoscope: activeHoroscope }),
+      canonicalExpression: collateralOnly.canonical,
+      expression: collateralOnly.adapted,
+      mechanismCandidates: collateralOnly.mechanisms
+    });
+    expect(c9.hierarchy?.md.planet).toBe(Planet.JUPITER);
+    expect(c9.hierarchy?.md.expressionEvidenceCount).toBe(0);
+    expect(c9.hierarchy?.md.diagnostics).not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    expect(c9.hierarchy?.ad.planet).toBe(Planet.MARS);
+    expect(c9.hierarchy?.ad.expressionEvidenceCount).toBeGreaterThan(0);
+    expect(c9.hierarchy?.ad.expressionQualificationStatuses?.map(item => item.qualificationStatus))
+      .toEqual(['CANDIDATE', 'CANDIDATE', 'CANDIDATE', 'CANDIDATE']);
+    expect(c9.hierarchy?.ad.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    expect(JSON.stringify(collateralOnly.canonical)).toBe(canonicalBefore);
+
+    const independent = run(true);
+    const jupiterMechanisms = independent.mechanisms.filter(item => item.provenance.participantIds.includes('PLANET:JUPITER'));
+    expect(jupiterMechanisms.length).toBeGreaterThan(0);
+    const jupiterIds = new Set(jupiterMechanisms.map(item => item.candidateId));
+    const jupiterExpressions = independent.canonical.expressions.filter(item => item.sourceMechanismIds.some(id => jupiterIds.has(id)));
+    expect(jupiterExpressions.map(item => item.expressionType)).toEqual(['SERVICE_WORK']);
+    expect(independent.adapted.expressions.filter(item => item.evidence.some(ev => ev.planets.includes(Planet.JUPITER)))
+      .map(item => item.expressionId)).toEqual(jupiterExpressions.map(item => item.expressionId));
+  });
+
+  it('propagates only actual 12↔10 establishing owners into candidate-only C8 and C9', () => {
+    const base = createMarsCareerHouseNetworkInput();
+    const houses = [1, 3, 5, 6, 7, 8, 9, 10, 11, 12];
+    const edge = (type: CareerGraphEdgeType, planet: Planet, house: number): CareerGraphEdge => {
+      const sourceNodeId = `PLANET:${planet}`;
+      const targetNodeId = `HOUSE:${house}`;
+      const identityKey = buildCareerGraphEdgeIdentityKey(type, sourceNodeId, targetNodeId);
+      return { edgeId: `EDGE:${identityKey}`, type, sourceNodeId, targetNodeId, identityKey,
+        provenance: { sourceIds: [], ruleIds: [], parentIds: [] } };
+    };
+    const horoscope = calculateHoroscope(CANONICAL_BIRTH_DETAILS);
+    const activeHoroscope = { ...horoscope, dashaInterpretation: { current: {
+      mahadasha: { planet: Planet.JUPITER, start: '2020-01-01', end: '2030-01-01' },
+      antardasha: { planet: Planet.MARS, start: '2020-01-01', end: '2022-01-01' }
+    } } } as typeof horoscope;
+    const natal = buildCareerNatalAnalysis({ horoscope: activeHoroscope });
+    for (const owner of [Planet.MARS, Planet.JUPITER]) {
+      const establishing = edge('ASPECTS', owner, 12);
+      const relationships = [
+        edge('LORD_OF', owner, 10), edge('LORD_OF', Planet.VENUS, 12),
+        establishing, edge('OCCUPIES', Planet.JUPITER, 11), edge('OCCUPIES', Planet.MARS, 8)
+      ];
+      const relationshipIds = relationships.map(item => item.identityKey);
+      const planets = [Planet.JUPITER, Planet.MARS, Planet.VENUS];
+      const pattern: CareerPattern = {
+        ...base.pattern, houses, planets, topology: 'CLUSTER', relationshipIds,
+        provenance: { ...base.pattern.provenance, relationshipIds,
+          establishingRelationshipIds: [establishing.identityKey],
+          supportingRelationshipIds: relationshipIds.filter(id => id !== establishing.identityKey) }
+      };
+      const input: CareerMechanismResolutionInput = {
+        ...base, pattern, qualification: { ...base.qualification, houses, planets, topology: 'CLUSTER', sourcePattern: pattern },
+        participantRoles: planets.map(planet => ({ participantId: `PLANET:${planet}`,
+          primaryRole: 'CORE', roleEvidence: [], isChallenging: false, explanation: 'Pattern participant' })),
+        networks: [{ ...base.networks[0], houses, topology: 'CLUSTER', relationships }]
+      };
+      const mechanisms = new DefaultCareerMechanismResolver().resolve(input).candidates;
+      expect(mechanisms).toHaveLength(4);
+      expect(mechanisms.every(item => item.provenance.participantIds.join() === `PLANET:${owner}`)).toBe(true);
+      const analysis = defaultCareerExpressionResolver.resolve({ careerMechanismCandidates: mechanisms });
+      const canonical = buildCareerExpressionCanonicalResult({ expressionAnalysis: analysis, mechanismCandidates: mechanisms });
+      const adapted = adaptMechanismExpressionToLegacy(canonical, mechanisms);
+      expect(canonical.expressions).toHaveLength(4);
+      expect(canonical.expressions.every(item => item.qualificationStatus === 'CANDIDATE')).toBe(true);
+      expect(adapted.expressions.every(item => item.evidence.every(ev => ev.planets.join() === owner))).toBe(true);
+      const c9 = buildCareerDashaAnalysis({ horoscope: activeHoroscope, natal, expression: adapted,
+        canonicalExpression: canonical, mechanismCandidates: mechanisms });
+      const ownPeriod = owner === Planet.JUPITER ? c9.hierarchy?.md : c9.hierarchy?.ad;
+      const collateralPeriod = owner === Planet.JUPITER ? c9.hierarchy?.ad : c9.hierarchy?.md;
+      expect(ownPeriod?.expressionEvidenceCount).toBe(4);
+      expect(ownPeriod?.diagnostics).toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+      expect(collateralPeriod?.expressionEvidenceCount).toBe(0);
+      expect(collateralPeriod?.diagnostics).not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    }
   });
 
   // This fixture covers resolver → C8 → adapter only, not pattern detection or qualification.
