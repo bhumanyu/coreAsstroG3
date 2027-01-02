@@ -268,8 +268,12 @@ describe('CareerDomainInterpreterV2', () => {
     check(natal, { ...scoped, linkageAssessments: [{ ...assessment, evidence: [{
       ...link, relationshipHouses: [link.relationshipHouses![0] === 1 ? 2 : 1, link.relationshipHouses![1]] as const
     }] }] });
+    // The C7-owned source can already be MIXED. Mutate to an actually
+    // contradictory direction so this fail-closed control is non-vacuous.
+    const conflictingDirection = source.direction === 'MIXED' ? 'SUPPORT' as const : 'MIXED' as const;
+    expect(conflictingDirection).not.toBe(source.direction);
     check({ ...natal, structural: { ...natal.structural, evidence: natal.structural.evidence.map(row =>
-      row === source ? { ...row, direction: 'MIXED' as const } : row) } });
+      row === source ? { ...row, direction: conflictingDirection } : row) } });
     expect(resolveExplicitNatalRoots(scoped, natal, 'MD', { ...md }).diagnostics)
       .toContain('C9_ROOT_ACTIVATION_SCOPE_MISMATCH');
   });
@@ -2105,17 +2109,20 @@ describe('CareerDomainInterpreterV2', () => {
     expect(typeof finalSynthesis?.summary).toBe('string');
     expect(finalSynthesis?.summary.length).toBeGreaterThan(0);
 
+    // FinalDomainStatus and DomainStrength explicitly include MIXED. The
+    // canonical natal fixture has independently verified 5/5 C7 balance.
+    expect(finalSynthesis?.promiseStatus).toBe('MIXED');
     // Verify all 6 axes are populated
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.promiseStatus);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.promiseStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.activationStatus);
     expect(['SUPPORT', 'CHALLENGE', 'MIXED', 'NEUTRAL', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.timingStatus);
     expect(['CONFIRMS', 'PARTIALLY_CONFIRMS', 'MODIFIES', 'CONFLICTS', 'UNAVAILABLE']).toContain(finalSynthesis?.divisionalStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.manifestationStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.finalStatus);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.manifestationStatus);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'CHALLENGED', 'INSUFFICIENT_DATA']).toContain(finalSynthesis?.finalStatus);
 
     // Verify backward compatibility aliases
     expect(finalSynthesis?.status).toBe(finalSynthesis?.finalStatus);
-    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'WEAK', 'VERY_WEAK', 'UNDETERMINED']).toContain(finalSynthesis?.primaryPromise);
+    expect(['VERY_STRONG', 'STRONG', 'MODERATE', 'MIXED', 'WEAK', 'VERY_WEAK', 'UNDETERMINED']).toContain(finalSynthesis?.primaryPromise);
 
     // Verify structured lists and metadata
     expect(Array.isArray(finalSynthesis?.strongestAreas)).toBe(true);
