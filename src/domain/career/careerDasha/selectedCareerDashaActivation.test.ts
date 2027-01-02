@@ -300,12 +300,13 @@ function makeCanonicalSelectedPeriod(): SelectedPeriodActivationContext {
 
 describe('PBA-04: Selected Career Dasha Activation', () => {
   describe('Real-chart regression test (Part 2)', () => {
-    it('reproduces CANONICAL_STATUS qualification basis for CANONICAL_BIRTH_DETAILS with resolved canonical candidates', async () => {
+    it('reports unavailable expression qualification for CANONICAL_BIRTH_DETAILS with no valid establishing mechanisms', async () => {
       // Use the real CANONICAL_BIRTH_DETAILS horoscope (not mocked)
       const horoscope = await calculateHoroscope(CANONICAL_BIRTH_DETAILS);
 
       // Build the canonical career foundation to get the actual mechanism candidates.
-      // Canonical establishing provenance now lets CAREER_HOUSE_NETWORK candidates resolve.
+      // §16.3 of CAREER-TEST-FAILURE-BASELINE.md: Venus→7H was misattributed
+      // as Jupiter→12H. Removing the unsupported edge leaves no valid mechanism.
       const canonicalCareerFoundation = buildCanonicalCareerFoundation({
         horoscope,
         enableDispositorContexts: false // Production default
@@ -324,10 +325,6 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
         career10LFoundation: undefined
       });
 
-      const canonicalExpressionResult: CareerExpressionCanonicalResult = {
-        ...mechanismExpressionResult,
-        expressions: []
-      };
       const canonicalExpressionAnalysis = adaptMechanismExpressionToLegacy(
         mechanismExpressionResult,
         careerMechanismCandidates
@@ -377,15 +374,14 @@ describe('PBA-04: Selected Career Dasha Activation', () => {
       // Assert the result is successful
       expect(result.ok).toBe(true);
       if (result.ok) {
-        // Canonical candidates now resolve for this chart, so the qualification
-        // basis is CANONICAL_STATUS rather than the empty-candidate UNAVAILABLE path.
-        expect(result.value.qualificationBasis).toBe('CANONICAL_STATUS');
-        expect(result.value.diagnostics).not.toContainEqual(expect.objectContaining({
+        // No candidate qualification is available; this does not negate natal promise.
+        expect(result.value.qualificationBasis).toBe('UNAVAILABLE');
+        expect(result.value.diagnostics).toContainEqual(expect.objectContaining({
           code: 'CAREER_UNAVAILABLE_NO_CANONICAL_MECHANISMS'
         }));
-
-        // Verify that mechanism candidates are indeed non-empty
-        expect(careerMechanismCandidates.length).toBeGreaterThan(0);
+        expect(careerMechanismCandidates).toEqual([]);
+        expect(mechanismExpressionResult.expressions).toEqual([]);
+        expect(result.value.expressionActivations).toEqual([]);
       }
     });
   });

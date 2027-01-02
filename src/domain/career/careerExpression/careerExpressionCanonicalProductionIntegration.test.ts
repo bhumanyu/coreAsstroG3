@@ -168,10 +168,9 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
   });
 
   it('C9W-002 — every surfaced C9 qualification status matches canonical C8', () => {
-    // 261B: all canonical expressions now attribute to JUPITER (bc577e54
-    // pair-attribution), which is not a current Dasha lord at this asOf, so no
-    // period evidence carries statuses; the invariant still holds vacuously
-    // and is exercised non-vacuously in C9W-004/C9W-005.
+    // §16.3: no valid establishing mechanisms remain after direction fidelity.
+    // Positive pair-owned attribution is covered by controlled fixtures.
+    expect(qualificationStatuses).toEqual([]);
     for (const status of qualificationStatuses) {
       expect(canonicalStatusById.has(status.expressionId)).toBe(true);
       expect(status.qualificationStatus).toBe(canonicalStatusById.get(status.expressionId));
@@ -230,10 +229,9 @@ describe('P4-06-FIX-02 C9 canonicalExpression production wiring', () => {
   });
 });
 
-describe('C9 canonical qualification statuses on an expression-bearing period', () => {
-  // All canonical expressions on this chart attribute to JUPITER. Re-run the real
-  // pipeline at an asOf inside a Jupiter-ruled Dasha period so the qualification
-  // provenance actually reaches C9 period evidence.
+describe('C9 canonical zero-candidate qualification on a selected Jupiter period', () => {
+  // §16.3: the unsupported Jupiter→12H edge was removed. Changing asOf
+  // cannot create natal mechanism candidates. Retain the real Jupiter-period rebuild.
   type VimshottariPeriod = {
     planet: Planet;
     start: string;
@@ -290,34 +288,18 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
   const jupiterQualificationStatuses = jupiterMdEvidence.flatMap(
     (item: CareerDashaCanonicalEvidence) => item.provenance.expressionQualificationStatuses ?? []
   );
-  const jupiterStatusById = new Map(
-    jupiterCanonicalC8.expressions.map(
-      (expression: CareerExpressionCanonicalCandidate) => [expression.expressionId, expression.qualificationStatus]
-    )
-  );
 
-  it('C9W-004 — C9 period evidence carries canonical C8 qualification statuses', () => {
+  it('C9W-004 — C9 period evidence has no qualification statuses without valid mechanisms', () => {
     expect(jupiterAsOf).toBeDefined();
     expect(jupiterDasha.md.planet).toBe(Planet.JUPITER);
-    expect(jupiterQualificationStatuses.length).toBeGreaterThan(0);
-    for (const status of jupiterQualificationStatuses) {
-      expect(jupiterStatusById.has(status.expressionId)).toBe(true);
-      expect(status.qualificationStatus).toBe(jupiterStatusById.get(status.expressionId));
-      expect(status.qualificationStatus).toBe('CANDIDATE');
-    }
-    // Every canonical expression attributed to JUPITER is represented.
-    expect(new Set(jupiterQualificationStatuses.map(
-      (status: CareerDashaExpressionQualificationProvenance) => status.expressionId
-    ))).toEqual(
-      new Set(jupiterCanonicalC8.expressions.map(
-        (expression: CareerExpressionCanonicalCandidate) => expression.expressionId
-      ))
-    );
+    expect(jupiterArtifacts.mechanismCandidates).toEqual([]);
+    expect(jupiterCanonicalC8.expressions).toEqual([]);
+    expect(jupiterQualificationStatuses).toEqual([]);
     // The same-inputs rebuild is identical to the production artifact.
     expect(jupiterDasha).toEqual(jupiterDashaWithCanonical);
   });
 
-  it('C9W-005 — CANDIDATE qualification never promotes Jupiter-period activation', () => {
+  it('C9W-005 — empty canonical qualification preserves Jupiter-period activation parity', () => {
     // No surfaced status may be QUALIFIED while the authority registry is empty.
     expect(
       jupiterQualificationStatuses.every(
@@ -353,11 +335,12 @@ describe('C9 canonical qualification statuses on an expression-bearing period', 
     expect(jupiterDashaWithCanonical.semanticStatus).toBe(jupiterDashaLegacyOnly.semanticStatus);
     expect(jupiterDashaWithCanonical.resolutionStatus).toBe(jupiterDashaLegacyOnly.resolutionStatus);
     expect(jupiterDashaWithCanonical.dominantLevel).toBe(jupiterDashaLegacyOnly.dominantLevel);
-    // The report-only candidate diagnostic is emitted on the Jupiter MD period…
-    expect(jupiterDashaWithCanonical.md.assessment.diagnostics ?? []).toContain(
-      'C9_EXPRESSION_CANDIDATE_ONLY'
-    );
-    // …yet it changes no verdict field (asserted per-level above).
+    // No candidates exist, so candidate-only diagnostics must not be emitted.
+    for (const level of ['md', 'ad', 'pd'] as const) {
+      expect(jupiterDashaWithCanonical[level].assessment.diagnostics ?? [])
+        .not.toContain('C9_EXPRESSION_CANDIDATE_ONLY');
+    }
+    expect(jupiterCanonicalC8.expressions).toEqual([]);
     expect(
       jupiterDashaLegacyOnly.evidence
         .filter((item: CareerDashaCanonicalEvidence) => item.level === 'MD')
